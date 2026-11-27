@@ -38,5 +38,3 @@ describe('storage', () => {
     expect(impact.evaluations).toBe(1)
   })
 })
-EOF
-echo done

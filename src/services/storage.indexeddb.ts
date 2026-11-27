@@ -179,5 +179,3 @@ export class IndexedDBStorage implements StorageRepository {
     await db.put('settings', s); return s
   }
 }
-EOF
-echo done

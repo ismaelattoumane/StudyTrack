@@ -73,5 +73,3 @@ export type NotionInput = z.infer<typeof notionSchema>
 export type RevisionSessionInput = z.infer<typeof revisionSessionSchema>
 export type ObjectiveInput = z.infer<typeof objectiveSchema>
 export type SettingsInput = z.infer<typeof settingsSchema>
-EOF
-echo done
