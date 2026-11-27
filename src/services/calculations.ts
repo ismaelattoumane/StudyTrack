@@ -135,3 +135,11 @@ export function notionMastery(notions: Notion[]): NotionMastery {
   for (const n of notions) byLevel[n.masteryLevel]++
   return { total: notions.length, byLevel }
 }
+
+export function revisionPriority(input: { masteryLevel: string; daysSinceReview: number; difficulty: number }): number {
+  const masteryWeight: Record<string, number> = { not_studied: 5, discovered: 4, learning: 3, acquired: 2, mastered: 1 }
+  const m = masteryWeight[input.masteryLevel] ?? 3
+  const recency = Math.min(input.daysSinceReview, 30) / 30
+  const diff = Math.max(0, Math.min(5, input.difficulty)) / 5
+  return m + recency * 2 + diff * 2
+}
