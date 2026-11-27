@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { DashboardPage } from './app/routes/DashboardPage'
 import { SubjectsPage } from './app/routes/SubjectsPage'
+import { SubjectPage } from './app/routes/SubjectPage'
 import { RevisionsPage } from './app/routes/RevisionsPage'
 import { StatisticsPage } from './app/routes/StatisticsPage'
 import { ObjectivesPage } from './app/routes/ObjectivesPage'
@@ -14,6 +15,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/subjects" element={<SubjectsPage />} />
+          <Route path="/subjects/:id" element={<SubjectPage />} />
           <Route path="/revisions" element={<RevisionsPage />} />
           <Route path="/statistics" element={<StatisticsPage />} />
           <Route path="/objectives" element={<ObjectivesPage />} />
