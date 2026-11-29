@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { storage } from '../../services/storageFactory'
 import { subjectSchema } from '../../types/schemas'
-import type { Subject, SubjectInput } from '../../types'
+import type { Subject } from '../../types'
+import type { SubjectInput } from '../../types/schemas'
 import { Button, Card, Input, Select, Modal, Badge, EmptyState, ConfirmDialog } from '../../components/ui'
 
 export function SubjectsPage() {
@@ -14,7 +15,7 @@ export function SubjectsPage() {
   const [impact, setImpact] = useState<string>('')
 
   async function load() { setSubjects(await storage.getSubjects()) }
-  useEffect(() => { load() }, [])
+  useEffect(() => { (async()=>{await load()})() }, [])
 
   async function create() {
     const parsed = subjectSchema.safeParse(form)

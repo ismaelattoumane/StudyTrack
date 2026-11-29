@@ -66,7 +66,7 @@ describe('requiredScore', () => {
       { id: '1', subjectId: 's', title: 'a', score: 10, maxScore: 20, coefficient: 1, type: 'DS', date: '2026-01-01', chapterId: null, comment: null, createdAt: '', updatedAt: '' },
     ]
     const res = requiredScore(evals, 15, 1)
-    expect(res.possible).toBe(true)
+    expect(res.status).toBe("possible")
     expect(res.score).toBeCloseTo(20)
   })
   it('impossible', () => {
@@ -74,10 +74,10 @@ describe('requiredScore', () => {
       { id: '1', subjectId: 's', title: 'a', score: 10, maxScore: 20, coefficient: 1, type: 'DS', date: '2026-01-01', chapterId: null, comment: null, createdAt: '', updatedAt: '' },
     ]
     const res = requiredScore(evals, 19, 1)
-    expect(res.possible).toBe(false)
+    expect(res.status).toBe("impossible")
   })
   it('invalid coeff', () => {
-    expect(requiredScore([], 15, 0).possible).toBe(false)
+    expect(requiredScore([], 15, 0).status).toBe("invalid")
   })
 })
 
@@ -99,7 +99,7 @@ describe('chapterProgress', () => {
     const p = chapterProgress(ch)
     expect(p.total).toBe(2)
     expect(p.mastered).toBe(1)
-    expect(p.done).toBe(1)
+    expect(p.finished).toBe(1)
   })
 })
 

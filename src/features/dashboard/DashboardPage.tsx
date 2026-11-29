@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { storage } from '../../services/storageFactory'
 import { subjectAverage, generalAverage, ranking } from '../../services/calculations'
 import type { Subject, Evaluation, Chapter } from '../../types'
 import { Card, EmptyState } from '../../components/ui'
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
+import { XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts'
 
 export function DashboardPage() {
   const [subjects, setSubjects] = useState<Subject[]>([])

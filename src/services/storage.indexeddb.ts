@@ -1,13 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type {
-  Subject, SubjectInput,
-  Evaluation, EvaluationInput,
-  Chapter, ChapterInput,
-  Notion, NotionInput,
-  RevisionSession, RevisionSessionInput,
-  Objective, ObjectiveInput,
-  Settings, SettingsInput,
-} from '../types'
+import type { Subject, Evaluation, Chapter, Notion, RevisionSession, Objective, Settings } from '../types'
+import type { SubjectInput, EvaluationInput, ChapterInput, NotionInput, RevisionSessionInput, ObjectiveInput, SettingsInput } from '../types/schemas'
 import type { StorageRepository, SubjectDeletionImpact } from './storage'
 
 interface StudyTrackDB extends DBSchema {
@@ -177,5 +171,25 @@ export class IndexedDBStorage implements StorageRepository {
     const db = await getDB()
     const s: Settings = { theme: data.theme, schoolYear: data.schoolYear, dashboardPreferences: data.dashboardPreferences, calculationPreferences: data.calculationPreferences }
     await db.put('settings', s); return s
+  }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async replaceAll(data: { subjects: any[]; evaluations: any[]; chapters: any[]; notions: any[]; revisionSessions: any[]; objectives: any[]; settings: unknown }) {
+    const db = await getDB()
+    const tx = db.transaction(["subjects","evaluations","chapters","notions","revisionSessions","objectives","settings"], "readwrite")
+    await tx.objectStore("subjects").clear()
+    await tx.objectStore("evaluations").clear()
+    await tx.objectStore("chapters").clear()
+    await tx.objectStore("notions").clear()
+    await tx.objectStore("revisionSessions").clear()
+    await tx.objectStore("objectives").clear()
+    await tx.objectStore("settings").clear()
+    for (const s of data.subjects) await tx.objectStore("subjects").put(s)
+    for (const c of data.chapters) await tx.objectStore("chapters").put(c)
+    for (const n of data.notions) await tx.objectStore("notions").put(n)
+    for (const e of data.evaluations) await tx.objectStore("evaluations").put(e)
+    for (const r of data.revisionSessions) await tx.objectStore("revisionSessions").put(r)
+    for (const o of data.objectives) await tx.objectStore("objectives").put(o)
+    if (data.settings) await tx.objectStore("settings").put(data.settings as any)
+    await tx.done
   }
 }

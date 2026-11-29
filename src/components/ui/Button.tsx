@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ForwardedRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
 interface ButtonProps extends ComponentPropsWithoutRef<'button'> {

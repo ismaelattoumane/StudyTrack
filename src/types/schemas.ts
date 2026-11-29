@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import type { SubjectCategory, EvaluationType, ChapterStatus, MasteryLevel } from './index'
 
 const isoDate = z.string().refine((v) => !isNaN(Date.parse(v)), 'Date invalide')
 

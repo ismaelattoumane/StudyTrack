@@ -24,7 +24,7 @@ export function SubjectPage() {
     for (const c of ch) allN.push(...(await storage.getNotionsByChapter(c.id)))
     setNotions(allN)
   }
-  useEffect(() => { load() }, [id])
+  useEffect(() => { (async()=>{await load()})() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!subject) return <EmptyState title="Matière introuvable" />
 

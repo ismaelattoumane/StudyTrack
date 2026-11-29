@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { storage } from '../../services/storageFactory'
-import type { Subject, Chapter, Notion, RevisionSession } from '../../types'
+import type { Chapter, Notion, RevisionSession } from '../../types'
 import { Button, Card, EmptyState } from '../../components/ui'
 
 export function RevisionsPage() {
-  const [subjects, setSubjects] = useState<Subject[]>([])
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [notions, setNotions] = useState<Notion[]>([])
   const [sessions, setSessions] = useState<RevisionSession[]>([])
@@ -12,7 +11,6 @@ export function RevisionsPage() {
 
   useEffect(() => {
     ;(async () => {
-      setSubjects(await storage.getSubjects())
       setChapters(await storage.getChapters())
       const allN: Notion[] = []
       for (const c of await storage.getChapters()) allN.push(...(await storage.getNotionsByChapter(c.id)))

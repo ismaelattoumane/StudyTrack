@@ -5,7 +5,7 @@ import { Button, Card } from '../../components/ui'
 
 export function SettingsPage() {
   const [msg, setMsg] = useState('')
-  const [pending, setPending] = useState<any>(null)
+  const [pending, setPending] = useState<unknown>(null)
 
   async function doExport() {
     const data = await exportBackup(storage)
@@ -34,7 +34,7 @@ export function SettingsPage() {
         <div className="flex gap-2">
           <Button onClick={doExport}>Exporter</Button>
           <input type="file" accept="application/json" onChange={onFile} />
-          {pending && <Button onClick={doImport}>Confirmer l'import</Button>}
+          {pending ? <Button onClick={doImport}>Confirmer l'import</Button> : null}
         </div>
         {msg && <p className="mt-3 text-sm text-text-secondary">{msg}</p>}
       </Card>
@@ -45,13 +45,3 @@ export function SettingsPage() {
     </div>
   )
 }
-EOF
-# update App import
-python - <<'PY'
-p='src/App.tsx'
-s=open(p).read()
-s=s.replace("import { SettingsPage } from './app/routes/SettingsPage'","import { SettingsPage } from './features/settings/SettingsPage'")
-open(p,'w').write(s)
-print('done')
-PY
-npm run build 2>&1 | tail -2

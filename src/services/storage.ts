@@ -1,12 +1,5 @@
-import type {
-  Subject, SubjectInput,
-  Evaluation, EvaluationInput,
-  Chapter, ChapterInput,
-  Notion, NotionInput,
-  RevisionSession, RevisionSessionInput,
-  Objective, ObjectiveInput,
-  Settings, SettingsInput,
-} from '../types'
+import type { Subject, Evaluation, Chapter, Notion, RevisionSession, Objective, Settings } from '../types'
+import type { SubjectInput, EvaluationInput, ChapterInput, NotionInput, RevisionSessionInput, ObjectiveInput, SettingsInput } from '../types/schemas'
 
 export interface SubjectDeletionImpact {
   evaluations: number
@@ -53,6 +46,5 @@ export interface StorageRepository {
   // Settings
   getSettings(): Promise<Settings | null>
   saveSettings(data: SettingsInput): Promise<Settings>
+  replaceAll(data: { subjects: Subject[]; evaluations: Evaluation[]; chapters: Chapter[]; notions: Notion[]; revisionSessions: RevisionSession[]; objectives: Objective[]; settings: Settings | null }): Promise<void>
 }
-EOF
-echo done
