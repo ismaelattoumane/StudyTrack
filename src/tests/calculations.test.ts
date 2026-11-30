@@ -30,6 +30,7 @@ import {
   acquiredNotions,
   daysBetween,
   objectiveStatus,
+  subjectTrends,
   almostEqual,
   roundTo,
 } from '../services/calculations'
@@ -582,4 +583,27 @@ describe('utilitaires numériques', () => {
   it('almostEqual tolère les erreurs de flottants', () => expect(almostEqual(0.1 + 0.2, 0.3)).toBe(true))
   it('almostEqual distingue deux valeurs différentes', () => expect(almostEqual(1, 1.001)).toBe(false))
   it('roundTo', () => expect(roundTo(13.3333333, 2)).toBe(13.33))
+})
+
+describe('subjectTrends', () => {
+  const sub = (id: string, over: Partial<Subject> = {}): Subject => ({ id, name: id, category: 'tronc', color: '#38bdf8', targetAverage: null, isArchived: false, createdAt: '', updatedAt: '', ...over })
+  const e = (subjectId: string, score: number, date: string): Evaluation => ({ id: `${subjectId}${date}`, subjectId, title: 't', score, maxScore: 20, coefficient: 1, type: 'DS', date, chapterId: null, comment: null, createdAt: date, updatedAt: date })
+  it('détecte une baisse, une hausse et une stabilité', () => {
+    const evals = [
+      e('a', 16, '2026-09-10'), e('a', 16, '2026-09-20'), e('a', 12, '2026-10-10'), e('a', 12, '2026-10-20'),
+      e('b', 8, '2026-09-10'), e('b', 8, '2026-09-20'), e('b', 12, '2026-10-10'), e('b', 12, '2026-10-20'),
+      e('c', 12, '2026-09-10'), e('c', 12.5, '2026-09-20'), e('c', 12, '2026-10-10'), e('c', 12.5, '2026-10-20'),
+    ]
+    const t = subjectTrends([sub('a'), sub('b'), sub('c')], evals)
+    expect(t.map((x) => x.direction)).toEqual(['down', 'up', 'stable'])
+    expect(t[0]!.delta).toBe(-4)
+  })
+  it('ignore les matières avec trop peu de notes, archivées ou sans note valide', () => {
+    const evals = [e('a', 10, '2026-09-10'), e('a', 12, '2026-09-20'), e('a', 14, '2026-10-10'), e('z', 10, '2026-09-10'), e('z', 10, '2026-09-11'), e('z', 10, '2026-09-12'), e('z', 10, '2026-09-13')]
+    expect(subjectTrends([sub('a'), sub('z', { isArchived: true })], evals)).toEqual([])
+  })
+  it('trie par date, pas par ordre de saisie', () => {
+    const evals = [e('a', 12, '2026-10-20'), e('a', 12, '2026-10-10'), e('a', 16, '2026-09-20'), e('a', 16, '2026-09-10')]
+    expect(subjectTrends([sub('a')], evals)[0]!.direction).toBe('down')
+  })
 })

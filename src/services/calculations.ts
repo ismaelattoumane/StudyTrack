@@ -556,3 +556,43 @@ export function objectiveStatus(objective: Objective, ctx: ObjectiveContext): Ob
     reached: current !== null && (current >= objective.targetValue || almostEqual(current, objective.targetValue)),
   }
 }
+
+// ---------- Tendances ----------
+
+export type TrendDirection = 'up' | 'down' | 'stable'
+
+export interface SubjectTrend {
+  subjectId: string
+  name: string
+  direction: TrendDirection
+  /** Moyenne des 2 dernières notes moins moyenne des précédentes (sur 20). */
+  delta: number
+}
+
+/** Seuil (en points sur 20) au-delà duquel une évolution compte comme hausse ou baisse. */
+export const TREND_THRESHOLD = 1
+/** Nombre minimal de notes pour parler de tendance. */
+export const TREND_MIN_EVALUATIONS = 4
+
+/**
+ * Tendance par matière : moyenne des 2 dernières notes (par date) comparée à celle des notes précédentes.
+ * Les matières avec moins de TREND_MIN_EVALUATIONS notes valides sont ignorées.
+ */
+export function subjectTrends(subjects: Subject[], evaluations: Evaluation[]): SubjectTrend[] {
+  const out: SubjectTrend[] = []
+  for (const s of subjects) {
+    if (s.isArchived) continue
+    const scores = validEvaluations(evaluations.filter((e) => e.subjectId === s.id))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
+      .map((e) => normalizeScore(e.score as number, e.maxScore))
+      .filter((v): v is number => v !== null)
+    if (scores.length < TREND_MIN_EVALUATIONS) continue
+    const recent = scores.slice(-2)
+    const before = scores.slice(0, -2)
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+    const delta = roundTo(mean(recent) - mean(before), 2)
+    const direction: TrendDirection = delta >= TREND_THRESHOLD - 1e-9 ? 'up' : delta <= -TREND_THRESHOLD + 1e-9 ? 'down' : 'stable'
+    out.push({ subjectId: s.id, name: s.name, direction, delta })
+  }
+  return out
+}

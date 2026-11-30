@@ -8,6 +8,7 @@ import type { RevisionSession } from '../../types'
 import { CHAPTER_STATUS_LABELS, MASTERY_LABELS, MASTERY_VARIANTS } from '../../utils/labels'
 import { formatDate, plural } from '../../utils/format'
 import { RevisionFormModal } from './RevisionFormModal'
+import { RevisionTimer } from './RevisionTimer'
 
 const THRESHOLDS = [
   { value: '7', label: 'plus de 7 jours' },
@@ -20,6 +21,7 @@ export function RevisionsPage() {
   const { data, error, run } = useAppData()
   const [today] = useState(() => new Date().toISOString())
   const [formOpen, setFormOpen] = useState(false)
+  const [timerMinutes, setTimerMinutes] = useState<number | undefined>(undefined)
   const [toDelete, setToDelete] = useState<RevisionSession | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [historySubject, setHistorySubject] = useState('')
@@ -75,10 +77,19 @@ export function RevisionsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Révisions</h1>
-        <Button onClick={() => setFormOpen(true)} disabled={active.length === 0}>Nouvelle séance</Button>
+        <Button onClick={() => { setTimerMinutes(undefined); setFormOpen(true) }} disabled={active.length === 0}>Nouvelle séance</Button>
       </div>
 
       {actionError && <Alert tone="error">{actionError}</Alert>}
+
+      {active.length > 0 && (
+        <RevisionTimer
+          onFinished={(m) => {
+            setTimerMinutes(m)
+            setFormOpen(true)
+          }}
+        />
+      )}
 
       {active.length === 0 && (
         <Card>
@@ -135,7 +146,7 @@ export function RevisionsPage() {
         <Card>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-medium">Notions non révisées depuis…</h2>
-            <div className="w-44">
+            <div className="w-full sm:w-44">
               <Select label="Ancienneté" value={threshold} onChange={(e) => setThreshold(e.target.value)} options={THRESHOLDS} />
             </div>
           </div>
@@ -161,7 +172,7 @@ export function RevisionsPage() {
               {plural(sessions.length, 'séance', 'séances')} · {totalMinutes} min au total
             </p>
           </div>
-          <div className="w-56">
+          <div className="w-full sm:w-56">
             <Select label="Matière" value={historySubject} onChange={(e) => setHistorySubject(e.target.value)} options={[{ value: '', label: 'Toutes' }, ...data.subjects.map((s) => ({ value: s.id, label: s.name }))]} />
           </div>
         </div>
@@ -204,7 +215,18 @@ export function RevisionsPage() {
         )}
       </Card>
 
-      {formOpen && <RevisionFormModal subjects={active} chapters={chapters} onClose={() => setFormOpen(false)} />}
+      {formOpen && (
+        <RevisionFormModal
+          key={timerMinutes ?? 'manual'}
+          subjects={active}
+          chapters={chapters}
+          defaultDuration={timerMinutes}
+          onClose={() => {
+            setFormOpen(false)
+            setTimerMinutes(undefined)
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={toDelete !== null}

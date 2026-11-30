@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { emptyPlanner } from '../services/planner'
 import { validateBackup, parseBackupText, summarizeBackup, checkIntegrity, SCHEMA_VERSION, type BackupFile } from '../services/backup/backup'
 
 const T = '2026-01-01T10:00:00.000Z'
@@ -18,6 +19,7 @@ function validBackup(): BackupFile {
     ],
     objectives: [{ id: 'o1', type: 'subject_average', subjectId: 's1', targetValue: 16, deadline: null, status: 'active' }],
     settings: { theme: 'dark', schoolYear: '2026-2027', dashboardPreferences: {}, calculationPreferences: { generalAverageMode: 'weighted', subjectWeights: { s1: 3 } } },
+    planner: null,
   }
 }
 
@@ -31,7 +33,7 @@ describe('validateBackup : fichier valide', () => {
     expect(() => validateBackup(validBackup())).not.toThrow()
   })
   it('accepte une base vide avec settings null', () => {
-    const empty = { ...validBackup(), subjects: [], chapters: [], notions: [], evaluations: [], revisionSessions: [], objectives: [], settings: null }
+    const empty = { ...validBackup(), subjects: [], chapters: [], notions: [], evaluations: [], revisionSessions: [], objectives: [], settings: null, planner: null }
     expect(() => validateBackup(empty)).not.toThrow()
   })
   it('résume le contenu', () => {
@@ -179,5 +181,52 @@ describe('validateBackup : relations', () => {
     const f = mutable()
     f.evaluations = Array.from({ length: 30 }, (_, i) => ({ ...f.evaluations[0], id: `x${i}`, subjectId: 'inconnue' }))
     expect(checkIntegrity(f as BackupFile)).toHaveLength(10)
+  })
+})
+
+describe('validateBackup : version 1 et planning', () => {
+  it('migre une sauvegarde v1 (sans planning)', () => {
+    const f = mutable()
+    f.schemaVersion = 1
+    delete f.planner
+    const migrated = validateBackup(f)
+    expect(migrated.schemaVersion).toBe(SCHEMA_VERSION)
+    expect(migrated.planner).toBeNull()
+  })
+
+  it('accepte un planning valide', () => {
+    const f = mutable()
+    f.planner = emptyPlanner()
+    f.planner.exams = [{ id: 'x1', subjectId: 's1', title: 'DS', date: '2027-01-20', chapterIds: ['c1'], notionIds: ['n1'] }]
+    f.planner.planItems = [{ id: 'i1', examId: 'x1', chapterId: 'c1', notionIds: [], date: '2027-01-15', start: '18:00', end: '18:45', status: 'proposed', recap: false }]
+    f.planner.schedule = [{ id: 'k1', weekday: 1, start: '08:00', end: '09:00', label: 'Maths' }]
+    const out = validateBackup(f)
+    expect(summarizeBackup(out).exams).toBe(1)
+    expect(summarizeBackup(out).scheduleSlots).toBe(1)
+  })
+
+  it('refuse une séance qui pointe vers une évaluation inexistante', () => {
+    const f = mutable()
+    f.planner = emptyPlanner()
+    f.planner.planItems = [{ id: 'i1', examId: 'absent', chapterId: null, notionIds: [], date: '2027-01-15', start: '18:00', end: '18:45', status: 'proposed', recap: false }]
+    expect(() => validateBackup(f)).toThrow('incohérente')
+  })
+
+  it('refuse une évaluation à venir liée à un chapitre d’une autre matière ou à une matière inexistante', () => {
+    const f = mutable()
+    f.planner = emptyPlanner()
+    f.planner.exams = [{ id: 'x1', subjectId: 'zzz', title: 'DS', date: '2027-01-20', chapterIds: [], notionIds: [] }]
+    expect(() => validateBackup(f)).toThrow('incohérente')
+  })
+
+  it('refuse un créneau d’emploi du temps invalide et une note de bac hors 0–20', () => {
+    const f = mutable()
+    f.planner = emptyPlanner()
+    f.planner.schedule = [{ id: 'k1', weekday: 1, start: '10:00', end: '09:00', label: 'Maths' }]
+    expect(() => validateBackup(f)).toThrow()
+    const g = mutable()
+    g.planner = emptyPlanner()
+    g.planner.bac.examGrades = { frenchWritten: 25 }
+    expect(() => validateBackup(g)).toThrow()
   })
 })

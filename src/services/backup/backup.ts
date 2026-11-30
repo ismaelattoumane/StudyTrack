@@ -11,10 +11,11 @@ import {
   objectiveStatusEnum,
   masteryLevelEnum,
   settingsSchema,
+  plannerDataSchema,
 } from '../../types/schemas'
 
 /** Version du format de sauvegarde. À incrémenter à chaque changement incompatible (et ajouter une migration). */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 const id = z.string().min(1)
 
@@ -73,6 +74,7 @@ export const backupSchema = z.object({
   revisionSessions: z.array(revisionRecord),
   objectives: z.array(objectiveRecord),
   settings: settingsSchema.nullable(),
+  planner: plannerDataSchema.nullable(),
 })
 
 export type BackupFile = z.infer<typeof backupSchema>
@@ -84,6 +86,8 @@ export interface BackupSummary {
   notions: number
   revisionSessions: number
   objectives: number
+  exams: number
+  scheduleSlots: number
   exportedAt: string
 }
 
@@ -95,13 +99,16 @@ export function summarizeBackup(data: BackupFile): BackupSummary {
     notions: data.notions.length,
     revisionSessions: data.revisionSessions.length,
     objectives: data.objectives.length,
+    exams: data.planner?.exams.length ?? 0,
+    scheduleSlots: data.planner?.schedule.length ?? 0,
     exportedAt: data.exportedAt,
   }
 }
 
 /**
- * Point d'entrée des futures migrations : met un fichier ancien au format courant.
- * Pour l'instant une seule version existe, toute autre est refusée explicitement.
+ * Met un fichier ancien au format courant.
+ * v1 -> v2 : ajout du planning (bac, emploi du temps, évaluations à venir), absent des anciennes sauvegardes.
+ * Une version plus récente ou inconnue est refusée explicitement.
  */
 export function migrateBackup(raw: unknown): unknown {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
@@ -109,6 +116,7 @@ export function migrateBackup(raw: unknown): unknown {
   }
   const version = (raw as { schemaVersion?: unknown }).schemaVersion
   if (version === SCHEMA_VERSION) return raw
+  if (version === 1) return { ...(raw as Record<string, unknown>), schemaVersion: SCHEMA_VERSION, planner: null }
   if (typeof version === 'number' && version > SCHEMA_VERSION) {
     throw new Error(`Cette sauvegarde (version ${version}) provient d'une version plus récente de StudyTrack`)
   }
@@ -116,7 +124,7 @@ export function migrateBackup(raw: unknown): unknown {
 }
 
 export async function exportBackup(repo: StorageRepository): Promise<BackupFile> {
-  const [subjects, evaluations, chapters, notions, revisionSessions, objectives, settings] = await Promise.all([
+  const [subjects, evaluations, chapters, notions, revisionSessions, objectives, settings, planner] = await Promise.all([
     repo.getSubjects(),
     repo.getEvaluations(),
     repo.getChapters(),
@@ -124,8 +132,9 @@ export async function exportBackup(repo: StorageRepository): Promise<BackupFile>
     repo.getRevisionSessions(),
     repo.getObjectives(),
     repo.getSettings(),
+    repo.getPlanner(),
   ])
-  return { schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), subjects, evaluations, chapters, notions, revisionSessions, objectives, settings }
+  return { schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), subjects, evaluations, chapters, notions, revisionSessions, objectives, settings, planner }
 }
 
 /** Contrôle l'intégrité référentielle ; renvoie au plus 10 problèmes lisibles. */
@@ -178,6 +187,22 @@ export function checkIntegrity(d: BackupFile): string[] {
   }
   for (const o of d.objectives) {
     if (o.subjectId && !subjectIds.has(o.subjectId)) add('un objectif pointe vers une matière inexistante')
+  }
+  if (d.planner) {
+    const examIds = new Set<string>()
+    for (const x of d.planner.exams) {
+      if (examIds.has(x.id)) add(`identifiant en double dans les évaluations à venir : ${x.id}`)
+      examIds.add(x.id)
+      if (!subjectIds.has(x.subjectId)) add(`l'évaluation à venir « ${x.title} » pointe vers une matière inexistante`)
+      for (const c of x.chapterIds) {
+        const ch = chapterById.get(c)
+        if (!ch) add(`l'évaluation à venir « ${x.title} » pointe vers un chapitre inexistant`)
+        else if (ch.subjectId !== x.subjectId) add(`l'évaluation à venir « ${x.title} » est liée à un chapitre d'une autre matière`)
+      }
+    }
+    for (const i of d.planner.planItems) {
+      if (!examIds.has(i.examId)) add(`une séance planifiée le ${i.date} pointe vers une évaluation à venir inexistante`)
+    }
   }
   return problems
 }

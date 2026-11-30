@@ -5,6 +5,8 @@ import { useAppData } from '../../hooks/useAppData'
 const items = [
   { to: '/', label: 'Dashboard' },
   { to: '/subjects', label: 'Toutes les matières' },
+  { to: '/planning', label: 'Planning de révision' },
+  { to: '/bac', label: 'Bac' },
   { to: '/revisions', label: 'Révisions' },
   { to: '/statistics', label: 'Statistiques' },
   { to: '/objectives', label: 'Objectifs' },

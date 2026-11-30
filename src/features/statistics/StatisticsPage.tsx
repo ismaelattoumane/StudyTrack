@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Card, EmptyState, Input, LoadingState, Select } from '../../components/ui'
+import { Alert, Badge, Card, EmptyState, Input, LoadingState, Select } from '../../components/ui'
 import { GroupedBarChart } from '../../components/charts/GroupedBarChart'
 import { TrendChart } from '../../components/charts/TrendChart'
 import { CHART } from '../../components/charts/chartTheme'
@@ -12,6 +12,7 @@ import {
   ranking,
   scoreDistribution,
   subjectAverages,
+  subjectTrends,
 } from '../../services/calculations'
 import type { SubjectCategory } from '../../types'
 import { mergeSeries } from '../../utils/chartData'
@@ -74,11 +75,32 @@ export function StatisticsPage() {
         : compareGeneralPeriods(active.map((s) => s.id), activeEvaluations, { from: period.aFrom, to: period.aTo }, { from: period.bFrom, to: period.bTo }, mode, weights)
       : null
 
+  const trends = subjectTrends(active, activeEvaluations)
   const scopeLabel = selected ? selected.name : 'Moyenne générale'
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Statistiques</h1>
+
+      {trends.length > 0 && (
+        <Card>
+          <h2 className="font-medium">Tendances</h2>
+          <p className="mt-1 text-sm text-text-secondary">Moyenne des deux dernières notes comparée aux précédentes (matières avec au moins 4 notes).</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {trends.map((t) => (
+              <li key={t.subjectId} className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <span>{t.name}</span>
+                <span className="flex items-center gap-2">
+                  <Badge variant={t.direction === 'up' ? 'success' : t.direction === 'down' ? 'warning' : 'default'}>
+                    {t.direction === 'up' ? 'En hausse' : t.direction === 'down' ? 'En baisse' : 'Stable'}
+                  </Badge>
+                  <span className="text-text-secondary">{formatDelta(t.delta)} pt</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card>
         <div className="max-w-sm">
@@ -124,7 +146,7 @@ export function StatisticsPage() {
       <Card>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <h2 className="font-medium">Classement des matières</h2>
-          <div className="w-56">
+          <div className="w-full sm:w-56">
             <Select label="Catégorie" value={category} onChange={(e) => setCategory(e.target.value as SubjectCategory | '')} options={[{ value: '', label: 'Toutes' }, ...optionsOf(CATEGORY_LABELS)]} />
           </div>
         </div>
