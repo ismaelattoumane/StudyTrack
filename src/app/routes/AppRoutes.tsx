@@ -1,0 +1,39 @@
+import { Link, Route, Routes } from 'react-router-dom'
+import { AppLayout } from '../../components/layout/AppLayout'
+import { DashboardPage } from '../../features/dashboard/DashboardPage'
+import { SubjectsPage } from '../../features/subjects/SubjectsPage'
+import { SubjectPage } from '../../features/subjects/SubjectPage'
+import { RevisionsPage } from '../../features/revisions/RevisionsPage'
+import { StatisticsPage } from '../../features/statistics/StatisticsPage'
+import { ObjectivesPage } from '../../features/objectives/ObjectivesPage'
+import { SettingsPage } from '../../features/settings/SettingsPage'
+import { SearchPage } from '../../features/search/SearchPage'
+
+function NotFound() {
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold">Page introuvable</h1>
+      <p className="mt-2 text-text-secondary">
+        <Link to="/" className="text-accent underline">Retour au dashboard</Link>
+      </p>
+    </div>
+  )
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/subjects" element={<SubjectsPage />} />
+        <Route path="/subjects/:id" element={<SubjectPage />} />
+        <Route path="/revisions" element={<RevisionsPage />} />
+        <Route path="/statistics" element={<StatisticsPage />} />
+        <Route path="/objectives" element={<ObjectivesPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}
