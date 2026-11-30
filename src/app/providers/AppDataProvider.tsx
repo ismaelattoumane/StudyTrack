@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { cleanPlanner, emptyPlanner } from '../../services/planner'
 import { storage } from '../../services/storageFactory'
 import { errorMessage } from '../../utils/forms'
 import { AppDataContext, type AppData } from './appDataContext'
 
 async function loadAll(): Promise<AppData> {
-  const [subjects, evaluations, chapters, notions, revisionSessions, objectives, settings] = await Promise.all([
+  const [subjects, evaluations, chapters, notions, revisionSessions, objectives, settings, savedPlanner] = await Promise.all([
     storage.getSubjects(),
     storage.getEvaluations(),
     storage.getChapters(),
@@ -12,8 +13,15 @@ async function loadAll(): Promise<AppData> {
     storage.getRevisionSessions(),
     storage.getObjectives(),
     storage.getSettings(),
+    storage.getPlanner(),
   ])
-  return { subjects, evaluations, chapters, notions, revisionSessions, objectives, settings }
+  // Les éléments du planning qui pointent vers du contenu supprimé sont écartés à la lecture.
+  const planner = cleanPlanner(savedPlanner ?? emptyPlanner(), {
+    subjects: new Set(subjects.map((s) => s.id)),
+    chapters: new Set(chapters.map((c) => c.id)),
+    notions: new Set(notions.map((n) => n.id)),
+  })
+  return { subjects, evaluations, chapters, notions, revisionSessions, objectives, settings, planner }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {

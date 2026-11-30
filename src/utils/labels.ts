@@ -73,3 +73,8 @@ export const OBJECTIVE_STATUS_LABELS: Record<Objective['status'], string> = {
 export function optionsOf<T extends string>(labels: Record<T, string>): { value: T; label: string }[] {
   return (Object.entries(labels) as [T, string][]).map(([value, label]) => ({ value, label }))
 }
+
+/** Index 1 = lundi … 7 = dimanche (index 0 inutilisé). */
+export const WEEKDAY_LABELS = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+
+export const PLAN_STATUS_LABELS = { proposed: 'Proposée', accepted: 'Acceptée', done: 'Faite' } as const

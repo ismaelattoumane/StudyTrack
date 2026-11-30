@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { PlannerData } from '../../types/planner'
 import type { Subject, Evaluation, Chapter, Notion, RevisionSession, Objective, Settings } from '../../types'
 
 export interface AppData {
@@ -9,6 +10,8 @@ export interface AppData {
   revisionSessions: RevisionSession[]
   objectives: Objective[]
   settings: Settings | null
+  /** Toujours défini : valeurs par défaut s'il n'y a rien d'enregistré. */
+  planner: PlannerData
 }
 
 export interface AppDataContextValue {

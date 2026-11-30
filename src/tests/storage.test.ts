@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, it, expect } from 'vitest'
 import { IndexedDBStorage } from '../services/storage.indexeddb'
+import { emptyPlanner } from '../services/planner'
 import { subjectSchema, evaluationSchema, chapterSchema, notionSchema, revisionSessionSchema, objectiveSchema } from '../types/schemas'
 
 let dbCounter = 0
@@ -196,5 +197,20 @@ describe('storage : réglages', () => {
     const s = await repo.getSettings()
     expect(s?.calculationPreferences.generalAverageMode).toBe('weighted')
     expect(s?.calculationPreferences.subjectWeights).toEqual({ a: 4 })
+  })
+})
+
+describe('storage : planning', () => {
+  it('enregistre et relit le planning (bac, emploi du temps, évaluations)', async () => {
+    const repo = fresh()
+    expect(await repo.getPlanner()).toBeNull()
+    const planner = emptyPlanner()
+    planner.bac.examGrades = { frenchWritten: 14 }
+    planner.schedule = [{ id: 'k1', weekday: 2, start: '08:00', end: '10:00', label: 'Maths' }]
+    await repo.savePlanner(planner)
+    expect(await repo.getPlanner()).toEqual(planner)
+    planner.bac.examGrades = { frenchWritten: 15 }
+    await repo.savePlanner(planner)
+    expect((await repo.getPlanner())?.bac.examGrades.frenchWritten).toBe(15)
   })
 })

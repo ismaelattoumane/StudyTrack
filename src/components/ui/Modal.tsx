@@ -36,13 +36,13 @@ export function Modal({ open, title, onClose, children, className = '' }: ModalP
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`bg-card border border-border rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto focus:outline-none ${className}`}
+        className={`bg-card border border-border rounded-lg p-4 sm:p-6 w-full max-w-lg max-h-[90dvh] overflow-y-auto focus:outline-none ${className}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h2 id={titleId} className="text-lg font-medium text-text">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text px-2" aria-label="Fermer">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text px-3 py-2" aria-label="Fermer">
             ✕
           </button>
         </div>

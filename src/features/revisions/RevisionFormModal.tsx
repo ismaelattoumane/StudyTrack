@@ -12,17 +12,19 @@ interface Props {
   subjects: Subject[]
   chapters: Chapter[]
   defaultSubjectId?: string
+  /** Durée préremplie (minutes), par exemple depuis le minuteur. */
+  defaultDuration?: number
   onClose: () => void
 }
 
 const levelOptions = [{ value: '', label: 'Non renseignée' }, ...optionsOf(MASTERY_LABELS)]
 
-export function RevisionFormModal({ subjects, chapters, defaultSubjectId, onClose }: Props) {
+export function RevisionFormModal({ subjects, chapters, defaultSubjectId, defaultDuration, onClose }: Props) {
   const { run } = useAppData()
   const [subjectId, setSubjectId] = useState(defaultSubjectId ?? subjects[0]?.id ?? '')
   const [chapterId, setChapterId] = useState('')
   const [date, setDate] = useState(todayDate())
-  const [duration, setDuration] = useState('')
+  const [duration, setDuration] = useState(defaultDuration ? String(defaultDuration) : '')
   const [before, setBefore] = useState<MasteryLevel | ''>('')
   const [after, setAfter] = useState<MasteryLevel | ''>('')
   const [comment, setComment] = useState('')

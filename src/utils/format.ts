@@ -36,3 +36,10 @@ export function formatDelta(value: number | null | undefined): string {
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n > 1 ? many : one}`
 }
+
+/** « mardi 1 décembre » à partir de AAAA-MM-JJ. */
+export function formatDay(date: string): string {
+  const d = new Date(`${date.slice(0, 10)}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return date
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}

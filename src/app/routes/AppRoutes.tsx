@@ -7,6 +7,8 @@ import { RevisionsPage } from '../../features/revisions/RevisionsPage'
 import { StatisticsPage } from '../../features/statistics/StatisticsPage'
 import { ObjectivesPage } from '../../features/objectives/ObjectivesPage'
 import { SettingsPage } from '../../features/settings/SettingsPage'
+import { BacPage } from '../../features/bac/BacPage'
+import { PlanningPage } from '../../features/planning/PlanningPage'
 import { SearchPage } from '../../features/search/SearchPage'
 
 function NotFound() {
@@ -31,6 +33,8 @@ export function AppRoutes() {
         <Route path="/statistics" element={<StatisticsPage />} />
         <Route path="/objectives" element={<ObjectivesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/bac" element={<BacPage />} />
+        <Route path="/planning" element={<PlanningPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

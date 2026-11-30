@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { Subject, Evaluation, Chapter, Notion, RevisionSession, Objective, Settings } from '../types'
+import type { PlannerData } from '../types/planner'
 import type { SubjectInput, EvaluationInput, ChapterInput, NotionInput, RevisionSessionInput, ObjectiveInput, SettingsInput } from '../types/schemas'
 import type { StorageRepository, SubjectDeletionImpact, ChapterDeletionImpact, BackupData } from './storage'
 
@@ -11,11 +12,15 @@ interface StudyTrackDB extends DBSchema {
   revisionSessions: { key: string; value: RevisionSession; indexes: { 'by-subject': string } }
   objectives: { key: string; value: Objective; indexes: { 'by-subject': string } }
   settings: { key: string; value: Settings }
+  planner: { key: string; value: PlannerRecord }
 }
 
+/** Le planning est stocké comme un seul document, de clé fixe. */
+type PlannerRecord = PlannerData & { id: 'main' }
+
 const DEFAULT_DB_NAME = 'StudyTrack'
-const DB_VERSION = 2
-const ALL_STORES = ['subjects', 'evaluations', 'chapters', 'notions', 'revisionSessions', 'objectives', 'settings'] as const
+const DB_VERSION = 3
+const ALL_STORES = ['subjects', 'evaluations', 'chapters', 'notions', 'revisionSessions', 'objectives', 'settings', 'planner'] as const
 
 function newId() {
   return crypto.randomUUID()
@@ -63,6 +68,9 @@ export class IndexedDBStorage implements StorageRepository {
           }
           if (!db.objectStoreNames.contains('settings')) {
             db.createObjectStore('settings', { keyPath: 'theme' })
+          }
+          if (!db.objectStoreNames.contains('planner')) {
+            db.createObjectStore('planner', { keyPath: 'id' })
           }
         },
       }).catch((err) => {
@@ -432,6 +440,19 @@ export class IndexedDBStorage implements StorageRepository {
     return s
   }
 
+  // ---------- Bac, emploi du temps, planning ----------
+  async getPlanner() {
+    const db = await this.getDB()
+    const rec = await db.get('planner', 'main')
+    if (!rec) return null
+    return { bac: rec.bac, schedule: rec.schedule, prefs: rec.prefs, exams: rec.exams, planItems: rec.planItems }
+  }
+  async savePlanner(data: PlannerData) {
+    const db = await this.getDB()
+    await db.put('planner', { ...data, id: 'main' })
+    return data
+  }
+
   /**
    * Remplace toutes les données dans une seule transaction.
    * En cas d'erreur à n'importe quel moment, la transaction est annulée et
@@ -450,6 +471,7 @@ export class IndexedDBStorage implements StorageRepository {
       for (const r of data.revisionSessions) ops.push(tx.objectStore('revisionSessions').put(r))
       for (const o of data.objectives) ops.push(tx.objectStore('objectives').put(o))
       if (data.settings) ops.push(tx.objectStore('settings').put(data.settings))
+      if (data.planner) ops.push(tx.objectStore('planner').put({ ...data.planner, id: 'main' }))
       await Promise.all([...ops, tx.done])
     } catch (err) {
       try {

@@ -84,3 +84,74 @@ export type NotionInput = z.infer<typeof notionSchema>
 export type RevisionSessionInput = z.infer<typeof revisionSessionSchema>
 export type ObjectiveInput = z.infer<typeof objectiveSchema>
 export type SettingsInput = z.infer<typeof settingsSchema>
+
+// ---------- Bac et planning ----------
+
+const grade = z.number().min(0, 'La note doit être comprise entre 0 et 20').max(20, 'La note doit être comprise entre 0 et 20').nullable()
+const timeString = z.string().regex(/^([01]?\d|2[0-3]):[0-5]\d$/, 'Heure invalide (HH:MM)')
+const gradeRecord = z.record(z.string(), grade)
+
+export const ccComponentEnum = z.enum(['histoireGeo', 'scientific', 'lva', 'lvb', 'eps', 'emc'], { error: 'Matière de contrôle continu invalide' })
+
+export const bacProfileSchema = z.object({
+  examGrades: gradeRecord,
+  premiereAverages: gradeRecord,
+  terminaleOverrides: gradeRecord,
+  subjectMapping: z.record(z.string(), ccComponentEnum),
+  coefficientOverrides: z.record(z.string(), z.number().positive('Le coefficient doit être supérieur à 0')),
+})
+
+export const scheduleSlotSchema = z
+  .object({
+    id: z.string().min(1),
+    weekday: z.number().int().min(1).max(7),
+    start: timeString,
+    end: timeString,
+    label: z.string().trim().min(1, 'Le nom du cours est obligatoire').max(100, 'Le nom est trop long'),
+  })
+  .refine((s) => toMinutes(s.end) > toMinutes(s.start), { message: 'La fin doit être après le début', path: ['end'] })
+
+function toMinutes(t: string): number {
+  const [h, m] = t.split(':')
+  return Number(h) * 60 + Number(m)
+}
+
+const studyWindow = z
+  .object({ start: timeString, end: timeString })
+  .refine((w) => toMinutes(w.end) > toMinutes(w.start), { message: 'La fin doit être après le début', path: ['end'] })
+
+export const plannerPrefsSchema = z.object({
+  windows: z.record(z.string(), studyWindow.nullable()),
+  sessionMinutes: z.number().int().min(15, 'Au moins 15 minutes').max(180, 'Au plus 180 minutes'),
+  breakMinutes: z.number().int().min(0).max(60),
+  maxMinutesPerDay: z.number().int().min(15, 'Au moins 15 minutes').max(720),
+})
+
+export const upcomingExamSchema = z.object({
+  id: z.string().min(1),
+  subjectId: z.string().min(1, 'Choisissez une matière'),
+  title: z.string().trim().min(1, "Le nom de l'évaluation est obligatoire").max(200, 'Le nom est trop long'),
+  date: isoDate,
+  chapterIds: z.array(z.string()),
+  notionIds: z.array(z.string()),
+})
+
+export const planItemSchema = z.object({
+  id: z.string().min(1),
+  examId: z.string().min(1),
+  chapterId: z.string().nullable(),
+  notionIds: z.array(z.string()),
+  date: isoDate,
+  start: timeString,
+  end: timeString,
+  status: z.enum(['proposed', 'accepted', 'done']),
+  recap: z.boolean(),
+})
+
+export const plannerDataSchema = z.object({
+  bac: bacProfileSchema,
+  schedule: z.array(scheduleSlotSchema),
+  prefs: plannerPrefsSchema,
+  exams: z.array(upcomingExamSchema),
+  planItems: z.array(planItemSchema),
+})
