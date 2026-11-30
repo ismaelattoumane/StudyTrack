@@ -1,45 +1,87 @@
-import { NavLink } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAppData } from '../../hooks/useAppData'
 
 const items = [
   { to: '/', label: 'Dashboard' },
-  { to: '/subjects', label: 'Matières' },
+  { to: '/subjects', label: 'Toutes les matières' },
   { to: '/revisions', label: 'Révisions' },
   { to: '/statistics', label: 'Statistiques' },
   { to: '/objectives', label: 'Objectifs' },
   { to: '/settings', label: 'Paramètres' },
 ]
 
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `block px-3 py-2 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent ${
+    isActive ? 'bg-interactive text-accent font-medium' : 'text-text-secondary hover:bg-interactive hover:text-text'
+  }`
+
 export function Sidebar() {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const navigate = useNavigate()
+  const { data } = useAppData()
+  const subjects = data?.subjects.filter((s) => !s.isArchived) ?? []
+
+  function onSearch(e: FormEvent) {
+    e.preventDefault()
+    navigate(`/search?q=${encodeURIComponent(query.trim())}`)
+    setOpen(false)
+  }
+
   return (
     <>
       <button
-        className="md:hidden fixed top-3 left-3 z-40 bg-interactive text-text px-3 py-2 rounded-md"
+        type="button"
+        className="md:hidden fixed top-3 left-3 z-50 bg-interactive text-text px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-accent"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Menu"
+        aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-expanded={open}
+        aria-controls="sidebar"
       >
         ☰
       </button>
+      {open && <div className="md:hidden fixed inset-0 z-30 bg-black/60" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
-        className={`fixed md:static z-30 top-0 left-0 h-full w-60 bg-surface border-r border-border p-4 transform transition-transform ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        id="sidebar"
+        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 transition-transform md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
-        <h1 className="text-xl font-semibold text-text mb-6">StudyTrack</h1>
-        <nav className="flex flex-col gap-1">
+        <p className="text-xl font-semibold text-text mb-4 pl-10 md:pl-0">StudyTrack</p>
+        <form role="search" onSubmit={onSearch} className="mb-4">
+          <label htmlFor="global-search" className="sr-only">
+            Rechercher une matière, un chapitre ou une notion
+          </label>
+          <input
+            id="global-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Rechercher…"
+            className="block w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text placeholder-text-secondary focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
+          />
+        </form>
+        <nav aria-label="Navigation principale" className="flex flex-col gap-1">
           {items.map((it) => (
-            <NavLink
-              key={it.to}
-              to={it.to}
-              end={it.to === '/'}
-              className={({ isActive }) =>
-                `px-3 py-2 rounded-md text-sm ${isActive ? 'bg-interactive text-accent' : 'text-text-secondary hover:bg-interactive hover:text-text'}`
-              }
-              onClick={() => setOpen(false)}
-            >
+            <NavLink key={it.to} to={it.to} end={it.to === '/'} className={linkClass} onClick={() => setOpen(false)}>
               {it.label}
             </NavLink>
           ))}
         </nav>
+        {subjects.length > 0 && (
+          <nav aria-label="Matières" className="mt-6">
+            <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">Matières</p>
+            <div className="flex flex-col gap-1">
+              {subjects.map((s) => (
+                <NavLink key={s.id} to={`/subjects/${s.id}`} className={linkClass} onClick={() => setOpen(false)}>
+                  <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ backgroundColor: s.color }} aria-hidden="true" />
+                  {s.name}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </aside>
     </>
   )

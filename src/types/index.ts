@@ -80,5 +80,9 @@ export interface Settings {
   theme: 'dark'
   schoolYear: string
   dashboardPreferences: Record<string, unknown>
-  calculationPreferences: { generalAverageMode: 'simple' | 'weighted' }
+  calculationPreferences: {
+    generalAverageMode: 'simple' | 'weighted'
+    /** Coefficient global de chaque matière (mode pondéré). Absent = poids 1. */
+    subjectWeights?: Record<string, number>
+  }
 }
