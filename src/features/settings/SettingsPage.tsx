@@ -3,9 +3,10 @@ import { Alert, Button, Card, Input, LoadingState, Select } from '../../componen
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
 import { settingsSchema } from '../../types/schemas'
-import type { Settings, Subject } from '../../types'
+import type { Period, Settings, Subject } from '../../types'
 import { fieldErrors, parseNumber } from '../../utils/forms'
-import { DASHBOARD_SECTIONS, getHiddenSections, resolveSettings } from '../../utils/settings'
+import { DASHBOARD_SECTIONS, getHiddenSections, getPeriods, resolveSettings } from '../../utils/settings'
+import { defaultPeriods, validatePeriods } from '../../services/report'
 import { BackupSection } from './BackupSection'
 import { SyncSection } from './SyncSection'
 
@@ -27,6 +28,7 @@ function PreferencesForm({ settings, subjects }: FormProps) {
     Object.fromEntries(subjects.map((s) => [s.id, settings.calculationPreferences.subjectWeights?.[s.id] !== undefined ? String(settings.calculationPreferences.subjectWeights[s.id]) : '']))
   )
   const [hidden, setHidden] = useState<string[]>(getHiddenSections(settings))
+  const [periods, setPeriods] = useState<Period[]>(() => getPeriods(settings))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -49,11 +51,13 @@ function PreferencesForm({ settings, subjects }: FormProps) {
       if (Number.isNaN(n) || n <= 0) found[`weight-${s.id}`] = 'Le coefficient doit être un nombre supérieur à 0'
       else subjectWeights[s.id] = n
     }
+    const periodsError = validatePeriods(periods)
+    if (periodsError) found.periods = periodsError
     const candidate: Settings = {
       theme: 'dark',
       schoolYear: schoolYear.trim(),
       dashboardPreferences: { ...settings.dashboardPreferences, hiddenSections: hidden },
-      calculationPreferences: { generalAverageMode: mode, ...(Object.keys(subjectWeights).length > 0 ? { subjectWeights } : {}) },
+      calculationPreferences: { generalAverageMode: mode, ...(Object.keys(subjectWeights).length > 0 ? { subjectWeights } : {}), periods },
     }
     const parsed = settingsSchema.safeParse(candidate)
     if (!parsed.success) Object.assign(found, { ...fieldErrors(parsed.error), ...found })
@@ -112,6 +116,27 @@ function PreferencesForm({ settings, subjects }: FormProps) {
             )}
           </fieldset>
         )}
+      </Card>
+
+      <Card>
+        <h2 className="font-medium mb-1">Périodes du bulletin</h2>
+        <p className="text-sm text-text-secondary mb-3">Les dates des trimestres varient selon les établissements : ajustez-les aux vôtres.</p>
+        <div className="space-y-3">
+          {periods.map((p, i) => (
+            <div key={p.id} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+              <Input label="Nom" value={p.name} onChange={(e) => { setSaved(false); setPeriods(periods.map((x, j) => (j === i ? { ...x, name: e.target.value } : x))) }} />
+              <Input label="Début" type="date" value={p.start} onChange={(e) => { setSaved(false); setPeriods(periods.map((x, j) => (j === i ? { ...x, start: e.target.value } : x))) }} />
+              <Input label="Fin" type="date" value={p.end} onChange={(e) => { setSaved(false); setPeriods(periods.map((x, j) => (j === i ? { ...x, end: e.target.value } : x))) }} />
+              <Button type="button" variant="danger" size="sm" onClick={() => { setSaved(false); setPeriods(periods.filter((_, j) => j !== i)) }} aria-label={`Supprimer la période ${p.name}`}>Supprimer</Button>
+            </div>
+          ))}
+        </div>
+        {errors.periods && <p className="mt-2 text-sm text-error" role="alert">{errors.periods}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setSaved(false); setPeriods([...periods, { id: crypto.randomUUID(), name: `Période ${periods.length + 1}`, start: '', end: '' }]) }}>Ajouter une période</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setSaved(false); setPeriods(defaultPeriods(schoolYear, 'trimestres')) }}>3 trimestres</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setSaved(false); setPeriods(defaultPeriods(schoolYear, 'semestres')) }}>2 semestres</Button>
+        </div>
       </Card>
 
       <Card>

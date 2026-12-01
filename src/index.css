@@ -58,3 +58,25 @@ body {
     min-height: 44px;
   }
 }
+
+/* Impression / export PDF : fond blanc, texte noir, sans navigation ni boutons. */
+@media print {
+  aside,
+  nav,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  * {
+    color: #000 !important;
+    background: transparent !important;
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
