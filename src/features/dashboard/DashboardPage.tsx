@@ -1,3 +1,4 @@
+import { SubjectTag } from '../../components/SubjectTag'
 import { Link, useNavigate } from 'react-router-dom'
 import { Badge, Card, EmptyState, LoadingState, ProgressBar } from '../../components/ui'
 import { GroupedBarChart } from '../../components/charts/GroupedBarChart'
@@ -17,6 +18,7 @@ import {
   ranking,
   subjectAverages,
 } from '../../services/calculations'
+import { TodayCard } from './TodayCard'
 import { mergeSeries } from '../../utils/chartData'
 import { formatDate, formatNote, formatNumber, formatPercent } from '../../utils/format'
 import { OBJECTIVE_TYPE_LABELS, OBJECTIVE_UNITS } from '../../utils/labels'
@@ -41,7 +43,7 @@ export function DashboardPage() {
   if (data.subjects.length === 0) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-3xl font-bold">🏠 Accueil</h1>
         <Card>
           <EmptyState title="Aucune donnée pour le moment" description="Commencez par ajouter vos matières, puis vos notes et vos chapitres." actionLabel="Ajouter une matière" onAction={() => navigate('/subjects')} />
         </Card>
@@ -61,7 +63,6 @@ export function DashboardPage() {
   const chapters = data.chapters.filter((c) => activeIds.has(c.subjectId))
   const chapterIds = new Set(chapters.map((c) => c.id))
   const notions = data.notions.filter((n) => chapterIds.has(n.chapterId))
-  const subjectName = new Map(data.subjects.map((s) => [s.id, s.name]))
 
   const items = subjectAverages(data.subjects, data.evaluations)
   const general = generalAverage(items.map((i) => ({ subjectId: i.subjectId, average: i.average })), mode, weights)
@@ -92,9 +93,11 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-3xl font-bold">🏠 Accueil</h1>
         <Link to="/settings" className="text-sm text-text-secondary underline hover:text-text">Personnaliser</Link>
       </div>
+
+      <TodayCard />
 
       <section aria-label="Indicateurs généraux" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label="Moyenne générale" value={general === null ? '—' : `${formatNote(general)} / 20`} detail={mode === 'weighted' ? 'Moyenne pondérée par matière' : 'Chaque matière a le même poids'} />
@@ -219,7 +222,7 @@ export function DashboardPage() {
                   return (
                     <li key={e.id} className="flex items-center justify-between gap-2 border-b border-border pb-2">
                       <span>
-                        {e.title} <span className="text-text-secondary">· {subjectName.get(e.subjectId) ?? '—'} · {formatDate(e.date)}</span>
+                        {e.title} <span className="text-text-secondary"><SubjectTag id={e.subjectId} /> · {formatDate(e.date)}</span>
                       </span>
                       <span className="whitespace-nowrap font-medium">{e.score === null ? 'Non notée' : `${formatNumber(e.score)}/${formatNumber(e.maxScore)} (${formatNote(n)}/20)`}</span>
                     </li>
@@ -240,7 +243,7 @@ export function DashboardPage() {
                 <ul className="space-y-2 text-sm">
                   {toReview.map((c) => (
                     <li key={c.id}>
-                      <Link to={`/subjects/${c.subjectId}`} className="hover:underline">{c.title}</Link> <span className="text-text-secondary">· {subjectName.get(c.subjectId) ?? '—'}</span>
+                      <Link to={`/subjects/${c.subjectId}`} className="hover:underline">{c.title}</Link> <span className="text-text-secondary"><SubjectTag id={c.subjectId} /></span>
                     </li>
                   ))}
                 </ul>
@@ -255,7 +258,7 @@ export function DashboardPage() {
                   {recentChapters.map((c) => (
                     <li key={c.id}>
                       <Link to={`/subjects/${c.subjectId}`} className="hover:underline">{c.title}</Link>{' '}
-                      <span className="text-text-secondary">· {subjectName.get(c.subjectId) ?? '—'} · modifié le {formatDate(c.updatedAt)}</span>
+                      <span className="text-text-secondary"><SubjectTag id={c.subjectId} /> · modifié le {formatDate(c.updatedAt)}</span>
                     </li>
                   ))}
                 </ul>
@@ -280,7 +283,7 @@ export function DashboardPage() {
                     <li key={o.id} className="flex items-center justify-between gap-2 border-b border-border pb-2">
                       <span>
                         {OBJECTIVE_TYPE_LABELS[o.type]}
-                        {o.subjectId ? ` · ${subjectName.get(o.subjectId) ?? '—'}` : ''}
+                        {o.subjectId ? <> <SubjectTag id={o.subjectId} /></> : null}
                         {o.deadline ? <span className="text-text-secondary"> · avant le {formatDate(o.deadline)}</span> : null}
                       </span>
                       <span className="whitespace-nowrap">
