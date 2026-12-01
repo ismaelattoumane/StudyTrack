@@ -1,17 +1,18 @@
+import { readableTextColor } from '../../utils/colors'
 import { useState, type FormEvent } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAppData } from '../../hooks/useAppData'
 
 const items = [
-  { to: '/', label: 'Dashboard' },
-  { to: '/subjects', label: 'Toutes les matières' },
-  { to: '/planning', label: 'Planning de révision' },
-  { to: '/bulletin', label: 'Bulletin' },
-  { to: '/bac', label: 'Bac' },
-  { to: '/revisions', label: 'Révisions' },
-  { to: '/statistics', label: 'Statistiques' },
-  { to: '/objectives', label: 'Objectifs' },
-  { to: '/settings', label: 'Paramètres' },
+  { to: '/', label: '🏠 Accueil' },
+  { to: '/subjects', label: '📚 Matières' },
+  { to: '/planning', label: '🗓️ Planning' },
+  { to: '/bulletin', label: '📄 Bulletin' },
+  { to: '/bac', label: '🎓 Bac' },
+  { to: '/revisions', label: '✏️ Révisions' },
+  { to: '/statistics', label: '📈 Stats' },
+  { to: '/objectives', label: '🎯 Objectifs' },
+  { to: '/settings', label: '⚙️ Réglages' },
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -77,8 +78,13 @@ export function Sidebar() {
             <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">Matières</p>
             <div className="flex flex-col gap-1">
               {subjects.map((s) => (
-                <NavLink key={s.id} to={`/subjects/${s.id}`} className={linkClass} onClick={() => setOpen(false)}>
-                  <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ backgroundColor: s.color }} aria-hidden="true" />
+                <NavLink
+                  key={s.id}
+                  to={`/subjects/${s.id}`}
+                  className="block rounded-md px-3 py-2.5 text-sm font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent"
+                  style={{ backgroundColor: s.color, color: readableTextColor(s.color) }}
+                  onClick={() => setOpen(false)}
+                >
                   {s.name}
                 </NavLink>
               ))}

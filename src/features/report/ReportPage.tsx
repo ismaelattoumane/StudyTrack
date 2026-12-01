@@ -1,5 +1,6 @@
+import { tint } from '../../utils/colors'
 import { useState } from 'react'
-import { Badge, Button, Card, EmptyState, LoadingState, Select } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, LoadingState, Select, SubjectChip } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { buildReportCard, periodContaining } from '../../services/report'
 import { formatDate, formatDelta, formatNote, plural } from '../../utils/format'
@@ -93,10 +94,9 @@ export function ReportPage() {
             </thead>
             <tbody>
               {report.rows.map((r) => (
-                <tr key={r.subjectId} className="border-t border-border">
+                <tr key={r.subjectId} className="border-t border-border" style={{ backgroundColor: tint(r.color, 0.12) }}>
                   <th scope="row" className="p-3 text-left font-medium">
-                    <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ backgroundColor: r.color }} aria-hidden="true" />
-                    {r.name}
+                    <SubjectChip name={r.name} color={r.color} />
                   </th>
                   <td className="p-3 whitespace-nowrap font-medium">{formatNote(r.average)}</td>
                   <td className="p-3 whitespace-nowrap text-text-secondary">{formatNote(r.previous)}</td>
