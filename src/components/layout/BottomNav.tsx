@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom'
 
 const items = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/subjects', label: 'Matières', end: false },
-  { to: '/planning', label: 'Planning', end: false },
-  { to: '/bac', label: 'Bac', end: false },
-  { to: '/revisions', label: 'Révisions', end: false },
+  { to: '/', label: '🏠 Accueil', end: true },
+  { to: '/subjects', label: '📚 Matières', end: false },
+  { to: '/planning', label: '🗓️ Planning', end: false },
+  { to: '/bac', label: '🎓 Bac', end: false },
+  { to: '/revisions', label: '✏️ Révisions', end: false },
 ]
 
 /** Barre de navigation fixe en bas de l'écran, uniquement sur téléphone. */

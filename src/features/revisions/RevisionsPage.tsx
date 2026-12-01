@@ -1,3 +1,4 @@
+import { SubjectTag } from '../../components/SubjectTag'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, LoadingState, Select } from '../../components/ui'
@@ -33,7 +34,6 @@ export function RevisionsPage() {
   const activeIds = new Set(active.map((s) => s.id))
   const chapters = data.chapters.filter((c) => activeIds.has(c.subjectId))
   const chapterById = new Map(data.chapters.map((c) => [c.id, c]))
-  const subjectName = new Map(data.subjects.map((s) => [s.id, s.name]))
   const notions = data.notions.filter((n) => {
     const ch = chapterById.get(n.chapterId)
     return ch !== undefined && activeIds.has(ch.subjectId)
@@ -112,7 +112,7 @@ export function RevisionsPage() {
                     <span className="font-medium">{notion.title}</span>
                     <span className="text-text-secondary">
                       {' '}· {ch ? ch.title : 'chapitre inconnu'}
-                      {ch ? ` · ${subjectName.get(ch.subjectId) ?? '—'}` : ''} · {days === null ? 'jamais révisée' : `révisée il y a ${plural(Math.max(0, days), 'jour', 'jours')}`}
+                      {ch ? <> <SubjectTag id={ch.subjectId} /></> : null} · {days === null ? 'jamais révisée' : `révisée il y a ${plural(Math.max(0, days), 'jour', 'jours')}`}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export function RevisionsPage() {
             <ul className="space-y-2 text-sm">
               {toReviewChapters.map((c) => (
                 <li key={c.id}>
-                  <Link to={`/subjects/${c.subjectId}`} className="hover:underline">{c.title}</Link> <span className="text-text-secondary">· {subjectName.get(c.subjectId) ?? '—'}</span>
+                  <Link to={`/subjects/${c.subjectId}`} className="hover:underline">{c.title}</Link> <span className="text-text-secondary"><SubjectTag id={c.subjectId} /></span>
                 </li>
               ))}
             </ul>
@@ -196,7 +196,7 @@ export function RevisionsPage() {
                   <tr key={s.id} className="border-t border-border align-top">
                     <td className="py-2 pr-4 whitespace-nowrap">{formatDate(s.date)}</td>
                     <td className="py-2 pr-4">
-                      {subjectName.get(s.subjectId) ?? '—'}
+                      <SubjectTag id={s.subjectId} />
                       {s.chapterId ? <span className="text-text-secondary"> · {chapterById.get(s.chapterId)?.title ?? '—'}</span> : null}
                       {s.comment && <div className="text-xs text-text-secondary">{s.comment}</div>}
                     </td>

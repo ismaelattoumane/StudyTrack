@@ -1,3 +1,4 @@
+import { SubjectTag } from '../../components/SubjectTag'
 import { useState } from 'react'
 import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
@@ -24,7 +25,6 @@ export function ExamsTab() {
   if (!data) return null
   const planner = data.planner
   const active = data.subjects.filter((s) => !s.isArchived)
-  const subjectName = new Map(data.subjects.map((s) => [s.id, s.name]))
   const chapterTitle = new Map(data.chapters.map((c) => [c.id, c.title]))
   const exams = [...planner.exams].sort((a, b) => a.date.localeCompare(b.date))
 
@@ -74,7 +74,7 @@ export function ExamsTab() {
                 <Card>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h2 className="font-medium">{exam.title} <span className="text-text-secondary">· {subjectName.get(exam.subjectId) ?? '—'}</span></h2>
+                      <h2 className="font-medium">{exam.title} <span className="text-text-secondary"><SubjectTag id={exam.subjectId} /></span></h2>
                       <p className="text-sm text-text-secondary">
                         {formatDay(exam.date)}
                         {days !== null && days >= 0 ? ` · ${days === 0 ? 'aujourd’hui' : `dans ${plural(days, 'jour', 'jours')}`}` : ''}
