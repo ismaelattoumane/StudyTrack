@@ -9,6 +9,7 @@ import { DASHBOARD_SECTIONS, getHiddenSections, getPeriods, resolveSettings } fr
 import { defaultPeriods, validatePeriods } from '../../services/report'
 import { BackupSection } from './BackupSection'
 import { SyncSection } from './SyncSection'
+import { PronoteImportSection } from './PronoteImportSection'
 
 const MODE_OPTIONS = [
   { value: 'simple', label: 'Moyenne des matières (même poids pour chacune)' },
@@ -170,6 +171,7 @@ export function SettingsPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Paramètres</h1>
       <PreferencesForm key={version} settings={resolveSettings(data.settings)} subjects={data.subjects.filter((s) => !s.isArchived)} />
+      <PronoteImportSection />
       <SyncSection />
       <BackupSection onImported={() => setVersion((v) => v + 1)} />
       <Card>
