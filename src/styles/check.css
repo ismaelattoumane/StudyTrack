@@ -1,0 +1,28 @@
+.popup {
+    position: fixed;
+    bottom: 20px;
+    right: 30px;
+    padding: 16px 25px;
+    border-radius: 14px;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    z-index: 9999;
+
+    transform: translateX(400px);
+    transition: transform 0.4s ease;
+}
+
+.popup.show {
+    transform: translateX(0);
+}
+
+.offline {
+    background-color: #ef4444;
+    box-shadow: 0 10px 38px #ef44444d;
+}
+
+.online {
+    background-color: #22c55e;
+    box-shadow: 0 10px 38px #22c55e4d;
+}
