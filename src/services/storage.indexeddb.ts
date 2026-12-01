@@ -107,6 +107,7 @@ export class IndexedDBStorage implements StorageRepository {
       category: data.category,
       color: data.color,
       targetAverage: data.targetAverage ?? null,
+      defaultCoefficient: data.defaultCoefficient ?? null,
       isArchived: data.isArchived ?? false,
       createdAt: t,
       updatedAt: t,
@@ -124,6 +125,7 @@ export class IndexedDBStorage implements StorageRepository {
       ...(data.category !== undefined ? { category: data.category } : {}),
       ...(data.color !== undefined ? { color: data.color } : {}),
       ...(data.targetAverage !== undefined ? { targetAverage: data.targetAverage ?? null } : {}),
+      ...(data.defaultCoefficient !== undefined ? { defaultCoefficient: data.defaultCoefficient ?? null } : {}),
       ...(data.isArchived !== undefined ? { isArchived: data.isArchived } : {}),
       updatedAt: now(),
     }

@@ -16,6 +16,7 @@ export const subjectSchema = z.object({
     .max(20, "L'objectif doit être compris entre 0 et 20")
     .nullable()
     .optional(),
+  defaultCoefficient: z.number({ error: 'Coefficient invalide' }).gt(0, 'Le coefficient doit être supérieur à 0').max(100, 'Le coefficient est trop grand').nullable().optional(),
   isArchived: z.boolean().optional(),
 })
 
