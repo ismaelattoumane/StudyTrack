@@ -3,13 +3,17 @@ const popup = document.getElementById("popup");
 function show(text, status) {
     popup.innerText = text;
 
-    popup.className = 'popup show ${status}';
+    popup.className = `popup show ${status}`;
 
     setTimeout(() => {
-        popup.classList.remove('show');
+        popup.classList.remove("show");
     }, 3000);
 }
 
-window.onoffline = () => show("Vous etes hors-ligne!", "offline");
+window.addEventListener("offline", () => {
+    show("Vous êtes hors ligne !", "offline");
+});
 
-window.ononline = () => show("Vous etes en ligne!", "online");
+window.addEventListener("online", () => {
+    show("Vous êtes en ligne !", "online");
+});
