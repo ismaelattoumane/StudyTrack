@@ -15,11 +15,13 @@ interface Props {
 }
 
 export function SubjectFormModal({ subject, onClose }: Props) {
-  const { run } = useAppData()
+  const { data, run } = useAppData()
   const [name, setName] = useState(subject?.name ?? '')
   const [category, setCategory] = useState<SubjectCategory>(subject?.category ?? 'tronc')
   const [color, setColor] = useState(subject?.color ?? DEFAULT_SUBJECT_COLOR)
   const [target, setTarget] = useState(subject && subject.targetAverage !== null ? String(subject.targetAverage) : '')
+  const [defaultCoef, setDefaultCoef] = useState(subject?.defaultCoefficient ? String(subject.defaultCoefficient) : '')
+  const [applyToExisting, setApplyToExisting] = useState(false)
   const [archived, setArchived] = useState(subject?.isArchived ?? false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -29,14 +31,23 @@ export function SubjectFormModal({ subject, onClose }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const parsed = subjectSchema.safeParse({ name, category, color, targetAverage: parseNumber(target), isArchived: archived })
+    const parsed = subjectSchema.safeParse({ name, category, color, targetAverage: parseNumber(target), defaultCoefficient: parseNumber(defaultCoef), isArchived: archived })
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error))
       return
     }
     setErrors({})
     setSaving(true)
-    const err = await run(() => (subject ? storage.updateSubject(subject.id, parsed.data) : storage.createSubject(parsed.data)))
+    const coef = parsed.data.defaultCoefficient ?? null
+    const err = await run(async () => {
+      if (!subject) return void (await storage.createSubject(parsed.data))
+      await storage.updateSubject(subject.id, parsed.data)
+      if (applyToExisting && coef !== null && data) {
+        for (const ev of data.evaluations.filter((x) => x.subjectId === subject.id && x.coefficient !== coef)) {
+          await storage.updateEvaluation(ev.id, { coefficient: coef })
+        }
+      }
+    })
     setSaving(false)
     if (err) setSubmitError(err)
     else onClose()
@@ -87,6 +98,20 @@ export function SubjectFormModal({ subject, onClose }: Props) {
           error={errors.targetAverage}
           placeholder="ex. 15"
         />
+        <Input
+          label="Coefficient habituel des notes (facultatif)"
+          inputMode="decimal"
+          value={defaultCoef}
+          onChange={(e) => setDefaultCoef(e.target.value)}
+          error={errors.defaultCoefficient}
+          placeholder="ex. 3"
+        />
+        {subject && defaultCoef.trim() !== '' && (
+          <label className="flex items-center gap-2 text-sm text-text">
+            <input type="checkbox" checked={applyToExisting} onChange={(e) => setApplyToExisting(e.target.checked)} />
+            Appliquer aussi aux notes déjà saisies de cette matière
+          </label>
+        )}
         {subject && (
           <label className="flex items-center gap-2 text-sm text-text">
             <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />
