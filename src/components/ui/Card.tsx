@@ -11,7 +11,7 @@ interface CardProps extends ComponentPropsWithoutRef<'div'> {
 export function Card({ className = '', children, padded = true, accent, style, ...props }: CardProps) {
   return (
     <div
-      className={`bg-card border border-border rounded-lg ${padded ? 'p-4 sm:p-6' : ''} ${className}`}
+      className={`bg-card border border-border rounded-2xl shadow-sm ${padded ? 'p-4 sm:p-6' : ''} ${className}`}
       style={accent ? { ...subjectCardStyle(accent), ...style } : style}
       {...props}
     >

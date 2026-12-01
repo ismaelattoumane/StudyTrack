@@ -8,7 +8,7 @@ import { ExamFormModal } from '../../features/planning/ExamFormModal'
 
 type Step = { kind: 'closed' } | { kind: 'menu' } | { kind: 'pick'; then: 'note' | 'revision' } | { kind: 'note'; subjectId: string } | { kind: 'revision'; subjectId: string } | { kind: 'exam' }
 
-const BIG = 'min-h-14 w-full rounded-xl px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-accent'
+const BIG = 'min-h-14 w-full pop rounded-2xl px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-accent'
 
 /** Bouton « + » flottant : ajouter une note, une révision ou une évaluation à venir en 2 clics. */
 export function QuickAdd() {
@@ -26,7 +26,7 @@ export function QuickAdd() {
         type="button"
         onClick={() => setStep({ kind: 'menu' })}
         aria-label="Ajouter"
-        className="fixed bottom-20 right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full bg-accent text-4xl font-bold text-bg shadow-lg focus:outline-none focus:ring-2 focus:ring-text md:bottom-8 md:right-8"
+        className="fixed bottom-20 right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full gradient-fun pop text-4xl font-bold text-bg shadow-xl focus:outline-none focus:ring-2 focus:ring-text md:bottom-8 md:right-8"
       >
         +
       </button>

@@ -1,17 +1,17 @@
 /** Couleurs des graphiques, alignées sur la palette du cahier (4.1). Jamais de violet. */
 export const CHART = {
-  axis: '#94A3B8',
-  grid: '#293544',
-  tooltipBg: '#171F29',
-  tooltipBorder: '#293544',
+  axis: '#A3B3CF',
+  grid: '#2A3F6B',
+  tooltipBg: '#142040',
+  tooltipBorder: '#2A3F6B',
   text: '#F1F5F9',
-  accent: '#38BDF8',
-  warning: '#FBBF24',
-  success: '#34D399',
+  accent: '#38D0FF',
+  warning: '#FFC83D',
+  success: '#3BE0A4',
 }
 
 export const tooltipStyles = {
-  contentStyle: { background: CHART.tooltipBg, border: `1px solid ${CHART.tooltipBorder}`, borderRadius: 6, color: CHART.text },
+  contentStyle: { background: CHART.tooltipBg, border: `1px solid ${CHART.tooltipBorder}`, borderRadius: 12, color: CHART.text },
   labelStyle: { color: CHART.text },
   itemStyle: { color: CHART.text },
 }

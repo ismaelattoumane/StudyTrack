@@ -13,7 +13,7 @@ export function Badge({ variant = 'default', className = '', children, ...props 
     accent: 'bg-accent/20 text-accent',
   }
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${variants[variant]} ${className}`} {...props}>
+    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${variants[variant]} ${className}`} {...props}>
       {children}
     </span>
   )
