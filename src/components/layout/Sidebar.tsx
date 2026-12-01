@@ -16,8 +16,8 @@ const items = [
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `block px-3 py-2 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-accent ${
-    isActive ? 'bg-interactive text-accent font-medium' : 'text-text-secondary hover:bg-interactive hover:text-text'
+  `block px-3 py-2.5 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-accent ${
+    isActive ? 'gradient-fun text-bg font-bold shadow-md' : 'text-text-secondary hover:bg-interactive hover:text-text'
   }`
 
 export function Sidebar() {
@@ -81,7 +81,7 @@ export function Sidebar() {
                 <NavLink
                   key={s.id}
                   to={`/subjects/${s.id}`}
-                  className="block rounded-md px-3 py-2.5 text-sm font-semibold hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="pop block rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-accent"
                   style={{ backgroundColor: s.color, color: readableTextColor(s.color) }}
                   onClick={() => setOpen(false)}
                 >

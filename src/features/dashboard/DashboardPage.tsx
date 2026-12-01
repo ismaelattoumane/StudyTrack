@@ -24,11 +24,13 @@ import { formatDate, formatNote, formatNumber, formatPercent } from '../../utils
 import { OBJECTIVE_TYPE_LABELS, OBJECTIVE_UNITS } from '../../utils/labels'
 import { getHiddenSections, resolveSettings } from '../../utils/settings'
 
-function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
+const STAT_COLORS = ['#38d0ff', '#3be0a4', '#ffc83d', '#ff8a65', '#4dd0e1', '#a3e635']
+
+function Stat({ label, value, detail, i = 0 }: { label: string; value: string; detail?: string; i?: number }) {
   return (
-    <Card>
+    <Card accent={STAT_COLORS[i % STAT_COLORS.length]}>
       <p className="text-sm text-text-secondary">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+      <p className="mt-1 text-4xl font-bold">{value}</p>
       {detail && <p className="mt-1 text-xs text-text-secondary">{detail}</p>}
     </Card>
   )
@@ -100,11 +102,11 @@ export function DashboardPage() {
       <TodayCard />
 
       <section aria-label="Indicateurs généraux" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Stat label="Moyenne générale" value={general === null ? '—' : `${formatNote(general)} / 20`} detail={mode === 'weighted' ? 'Moyenne pondérée par matière' : 'Chaque matière a le même poids'} />
-        <Stat label="Matières" value={String(active.length)} detail={data.subjects.length > active.length ? `${data.subjects.length - active.length} archivée(s)` : undefined} />
-        <Stat label="Évaluations" value={String(evaluations.length)} />
-        <Stat label="Chapitres terminés" value={`${progress.finished} / ${progress.total}`} detail={`${progress.mastered} maîtrisé(s)`} />
-        <Stat label="Notions maîtrisées" value={`${mastery.byLevel.mastered} / ${mastery.total}`} />
+        <Stat i={0} label="Moyenne générale" value={general === null ? '—' : `${formatNote(general)} / 20`} detail={mode === 'weighted' ? 'Moyenne pondérée par matière' : 'Chaque matière a le même poids'} />
+        <Stat i={1} label="Matières" value={String(active.length)} detail={data.subjects.length > active.length ? `${data.subjects.length - active.length} archivée(s)` : undefined} />
+        <Stat i={2} label="Évaluations" value={String(evaluations.length)} />
+        <Stat i={3} label="Chapitres terminés" value={`${progress.finished} / ${progress.total}`} detail={`${progress.mastered} maîtrisé(s)`} />
+        <Stat i={4} label="Notions maîtrisées" value={`${mastery.byLevel.mastered} / ${mastery.total}`} />
         <Card>
           <p className="text-sm text-text-secondary mb-2">Progression générale</p>
           <ProgressBar value={progressPercent(chapters)} label="Chapitres terminés ou maîtrisés" />
