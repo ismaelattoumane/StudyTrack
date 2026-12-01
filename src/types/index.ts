@@ -76,6 +76,14 @@ export interface Objective {
   status: 'active' | 'done' | 'cancelled'
 }
 
+/** Période scolaire (trimestre, semestre…), bornes incluses, au format AAAA-MM-JJ. */
+export interface Period {
+  id: string
+  name: string
+  start: string
+  end: string
+}
+
 export interface Settings {
   theme: 'dark'
   schoolYear: string
@@ -84,5 +92,7 @@ export interface Settings {
     generalAverageMode: 'simple' | 'weighted'
     /** Coefficient global de chaque matière (mode pondéré). Absent = poids 1. */
     subjectWeights?: Record<string, number>
+    /** Périodes du bulletin. Absent = périodes par défaut selon l'année scolaire. */
+    periods?: Period[]
   }
 }

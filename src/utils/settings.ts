@@ -1,4 +1,5 @@
-import type { Settings } from '../types'
+import type { Period, Settings } from '../types'
+import { defaultPeriods, sortedPeriods } from '../services/report'
 
 export const DASHBOARD_SECTIONS: { id: string; label: string }[] = [
   { id: 'ranking', label: 'Classement des matières' },
@@ -33,4 +34,9 @@ export function getHiddenSections(settings: Settings): string[] {
 export function getLastExportAt(settings: Settings): string | null {
   const v = settings.dashboardPreferences.lastExportAt
   return typeof v === 'string' ? v : null
+}
+
+/** Périodes du bulletin (triées), ou périodes par défaut de l'année scolaire. */
+export function getPeriods(settings: Settings): Period[] {
+  return sortedPeriods(settings.calculationPreferences.periods ?? defaultPeriods(settings.schoolYear))
 }

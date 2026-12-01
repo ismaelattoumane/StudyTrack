@@ -67,6 +67,15 @@ export const objectiveSchema = z.object({
   status: objectiveStatusEnum.optional(),
 })
 
+export const periodSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().trim().min(1, 'Le nom de la période est obligatoire').max(50, 'Le nom est trop long'),
+    start: isoDate,
+    end: isoDate,
+  })
+  .refine((p) => p.end >= p.start, { message: 'La fin doit être après le début', path: ['end'] })
+
 export const settingsSchema = z.object({
   theme: z.literal('dark'),
   schoolYear: z.string().min(1, "L'année scolaire est obligatoire"),
@@ -74,6 +83,7 @@ export const settingsSchema = z.object({
   calculationPreferences: z.object({
     generalAverageMode: z.enum(['simple', 'weighted']),
     subjectWeights: z.record(z.string(), z.number().positive('Le coefficient doit être supérieur à 0')).optional(),
+    periods: z.array(periodSchema).optional(),
   }),
 })
 

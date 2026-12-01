@@ -230,3 +230,13 @@ describe('validateBackup : version 1 et planning', () => {
     expect(() => validateBackup(g)).toThrow()
   })
 })
+
+describe('validateBackup : périodes du bulletin', () => {
+  it('accepte des périodes valides et refuse une période inversée', () => {
+    const f = mutable()
+    f.settings.calculationPreferences.periods = [{ id: 'p1', name: 'T1', start: '2026-09-01', end: '2026-12-04' }]
+    expect(() => validateBackup(f)).not.toThrow()
+    f.settings.calculationPreferences.periods = [{ id: 'p1', name: 'T1', start: '2026-12-04', end: '2026-09-01' }]
+    expect(() => validateBackup(f)).toThrow()
+  })
+})

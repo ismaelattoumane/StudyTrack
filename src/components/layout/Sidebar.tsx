@@ -6,6 +6,7 @@ const items = [
   { to: '/', label: 'Dashboard' },
   { to: '/subjects', label: 'Toutes les matières' },
   { to: '/planning', label: 'Planning de révision' },
+  { to: '/bulletin', label: 'Bulletin' },
   { to: '/bac', label: 'Bac' },
   { to: '/revisions', label: 'Révisions' },
   { to: '/statistics', label: 'Statistiques' },

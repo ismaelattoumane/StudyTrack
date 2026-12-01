@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 // Chaque test part d'un contexte neuf : base IndexedDB vide.
 
-const ROUTES = ['/', '/subjects', '/revisions', '/statistics', '/objectives', '/bac', '/planning', '/settings', '/search?q=maths']
+const ROUTES = ['/', '/subjects', '/revisions', '/statistics', '/objectives', '/bac', '/bulletin', '/planning', '/settings', '/search?q=maths']
 
 test.describe('affichage', () => {
   for (const route of ROUTES) {
