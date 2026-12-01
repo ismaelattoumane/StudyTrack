@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, LoadingState, ProgressBar } from '../../components/ui'
+import { Alert, Badge, Button, Card, ConfirmDialog, EmptyState, LoadingState, ProgressBar, SubjectChip } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
 import type { SubjectDeletionImpact } from '../../services/storage'
@@ -80,18 +80,17 @@ export function SubjectsPage() {
             const progress = progressPercent(data.chapters.filter((c) => c.subjectId === s.id))
             return (
               <li key={s.id}>
-                <Card className="h-full">
+                <Card className="h-full" accent={s.color}>
                   <div className="flex items-start justify-between gap-2">
-                    <Link to={`/subjects/${s.id}`} className="font-medium text-accent hover:underline">
-                      <span className="inline-block w-3 h-3 rounded-full mr-2" style={{ backgroundColor: s.color }} aria-hidden="true" />
-                      {s.name}
+                    <Link to={`/subjects/${s.id}`} className="rounded-full focus:outline-none focus:ring-2 focus:ring-accent" aria-label={`Ouvrir ${s.name}`}>
+                      <SubjectChip name={s.name} color={s.color} className="text-base hover:opacity-90" />
                     </Link>
                     <div className="flex flex-wrap justify-end gap-1">
                       <Badge>{CATEGORY_LABELS[s.category]}</Badge>
                       {s.isArchived && <Badge variant="warning">Archivée</Badge>}
                     </div>
                   </div>
-                  <p className="mt-4 text-3xl font-semibold">
+                  <p className="mt-4 text-4xl font-bold">
                     {formatNote(avg)} <span className="text-base font-normal text-text-secondary">/ 20</span>
                   </p>
                   <p className="mt-1 text-sm text-text-secondary">

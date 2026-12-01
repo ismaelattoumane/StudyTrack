@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, LoadingState, ProgressBar, Tabs } from '../../components/ui'
+import { Button, Card, EmptyState, LoadingState, ProgressBar, Tabs } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { gapToTarget, progressPercent, subjectAverage } from '../../services/calculations'
 import { CATEGORY_LABELS } from '../../utils/labels'
 import { formatNote } from '../../utils/format'
+import { readableTextColor } from '../../utils/colors'
 import { EvaluationsTab } from './EvaluationsTab'
 import { ChaptersTab } from './ChaptersTab'
 import { NotionsTab } from './NotionsTab'
@@ -53,33 +54,30 @@ export function SubjectPage() {
       <div>
         <Link to="/subjects" className="text-sm text-text-secondary hover:text-text">← Toutes les matières</Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold">
-              <span className="inline-block w-3.5 h-3.5 rounded-full mr-2" style={{ backgroundColor: subject.color }} aria-hidden="true" />
-              {subject.name}
-            </h1>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Badge>{CATEGORY_LABELS[subject.category]}</Badge>
-              {subject.isArchived && <Badge variant="warning">Archivée</Badge>}
-            </div>
+          <div className="min-w-0 flex-1 rounded-xl px-5 py-4" style={{ backgroundColor: subject.color, color: readableTextColor(subject.color) }}>
+            <h1 className="text-3xl font-bold">{subject.name}</h1>
+            <p className="mt-1 text-sm font-medium opacity-80">
+              {CATEGORY_LABELS[subject.category]}
+              {subject.isArchived ? ' · Archivée' : ''}
+            </p>
           </div>
           <Button variant="secondary" onClick={() => setEditing(true)}>Modifier la matière</Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+        <Card accent={subject.color}>
           <p className="text-sm text-text-secondary">Moyenne actuelle</p>
           <p className="text-3xl font-semibold">{formatNote(avg)} <span className="text-base font-normal text-text-secondary">/ 20</span></p>
         </Card>
-        <Card>
+        <Card accent={subject.color}>
           <p className="text-sm text-text-secondary">Objectif</p>
           <p className="text-3xl font-semibold">{subject.targetAverage === null ? '—' : formatNote(subject.targetAverage)}</p>
           <p className="text-xs text-text-secondary">
             {gap === null ? (subject.targetAverage === null ? 'Aucun objectif défini' : 'Pas encore de note') : gap > 0 ? `Il manque ${formatNote(gap)} point(s)` : 'Objectif atteint'}
           </p>
         </Card>
-        <Card>
+        <Card accent={subject.color}>
           <p className="text-sm text-text-secondary mb-2">Progression</p>
           <ProgressBar value={progressPercent(chapters)} label="Chapitres terminés" />
         </Card>
