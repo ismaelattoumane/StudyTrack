@@ -378,7 +378,7 @@ export function planEvaluationImport(
         chaptersCreated++
       }
     }
-    evaluations.push({ id: newId(), subjectId, title, score: r.score, maxScore: r.maxScore, coefficient: r.coefficient, type: r.type, date: r.date, chapterId, comment: null, createdAt: nowIso, updatedAt: nowIso })
+    evaluations.push({ id: newId(), subjectId, title, score: r.score, maxScore: r.maxScore, coefficient: r.coefficientAssumed ? (subjects.find((s) => s.id === subjectId)?.defaultCoefficient ?? r.coefficient) : r.coefficient, type: r.type, date: r.date, chapterId, comment: null, createdAt: nowIso, updatedAt: nowIso })
     evaluationsAdded++
   }
 

@@ -5,10 +5,12 @@ import { QuickAdd } from './QuickAdd'
 import { Alert } from '../ui'
 import { useAppData } from '../../hooks/useAppData'
 import { useAutoSync } from '../../hooks/useSync'
+import { useReminders } from '../../hooks/useReminders'
 
 export function AppLayout() {
   const { data, error } = useAppData()
   useAutoSync()
+  useReminders()
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

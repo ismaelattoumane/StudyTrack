@@ -10,7 +10,7 @@ interface SubjectChipProps {
 export function SubjectChip({ name, color, className = '' }: SubjectChipProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${className}`}
+      className={`inline-flex items-center rounded-full px-3.5 py-1 text-sm font-bold shadow-sm ${className}`}
       style={{ backgroundColor: color, color: readableTextColor(color) }}
     >
       {name}

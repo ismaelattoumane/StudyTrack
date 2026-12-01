@@ -190,6 +190,15 @@ describe('planEvaluationImport', () => {
     expect(subjectAverage(r.file.evaluations.filter((e) => e.subjectId === nsi.id))).toBeCloseTo(expected, 6)
   })
 
+  it('utilise le coefficient par défaut de la matière quand le fichier n’en donne pas', () => {
+    const mathRaw = raws.find((r) => normalizeText(r).startsWith('mathematiques'))!
+    const sub = { id: 'm', name: 'Maths', category: 'tronc' as const, color: '#38BDF8', targetAverage: null, defaultCoefficient: 4, isArchived: false, createdAt: T, updatedAt: T }
+    const file = { ...emptyFile(), subjects: [sub] }
+    const r = planEvaluationImport(file, rows.filter((x) => x.subjectRaw === mathRaw), { [mathRaw]: { kind: 'existing', subjectId: 'm' } }, OPTS, newId, T, ['#38BDF8'])
+    expect(r.evaluationsAdded).toBeGreaterThan(0)
+    expect(r.file.evaluations.every((e) => e.coefficient === 4)).toBe(true)
+  })
+
   it('réimporter le même fichier ne crée aucun doublon', () => {
     const first = planEvaluationImport(emptyFile(), rows, mapping, OPTS, newId, T, ['#38BDF8'])
     const subjectsNow = first.file.subjects

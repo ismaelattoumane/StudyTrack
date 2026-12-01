@@ -6,6 +6,8 @@ export interface Subject {
   category: SubjectCategory
   color: string
   targetAverage: number | null
+  /** Coefficient proposé pour les nouvelles notes de cette matière (import Pronote, formulaire). */
+  defaultCoefficient?: number | null
   isArchived: boolean
   createdAt: string
   updatedAt: string

@@ -5,8 +5,8 @@ import { roundTo, subjectAverage } from './calculations'
 /**
  * Baccalauréat général, session 2027 (élève entré en terminale à la rentrée 2026).
  * Total : 100 points de coefficient = 60 d'épreuves + 40 de contrôle continu.
- * Source des coefficients : sites d'information concordants (L'Étudiant, Digischool), à confirmer
- * dans les textes officiels ; ils restent modifiables dans le profil (`coefficientOverrides`).
+ * Coefficients vérifiés (déc. 2026) sur education.gouv.fr (« Comment calculer votre note au baccalauréat »), concordants avec L'Étudiant ;
+ * les options facultatives (+2 par année) ne sont pas gérées. Modifiables dans le profil (`coefficientOverrides`).
  */
 
 export type BacGroup = 'anticipated' | 'terminal' | 'cc'

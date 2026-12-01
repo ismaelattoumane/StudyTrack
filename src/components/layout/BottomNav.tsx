@@ -21,8 +21,8 @@ export function BottomNav() {
           to={it.to}
           end={it.end}
           className={({ isActive }) =>
-            `flex min-h-14 flex-1 items-center justify-center px-1 text-xs focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent ${
-              isActive ? 'font-semibold text-accent' : 'text-text-secondary'
+            `flex min-h-14 flex-1 items-center justify-center px-1 text-sm focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent ${
+              isActive ? 'font-bold text-accent bg-interactive' : 'text-text-secondary'
             }`
           }
         >

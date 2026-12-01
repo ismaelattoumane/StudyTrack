@@ -23,7 +23,7 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
   const [title, setTitle] = useState(evaluation?.title ?? '')
   const [score, setScore] = useState(evaluation && evaluation.score !== null ? String(evaluation.score) : '')
   const [maxScore, setMaxScore] = useState(String(evaluation?.maxScore ?? 20))
-  const [coefficient, setCoefficient] = useState(String(evaluation?.coefficient ?? 1))
+  const [coefficient, setCoefficient] = useState(String(evaluation?.coefficient ?? subject.defaultCoefficient ?? 1))
   const [type, setType] = useState<EvaluationType>(evaluation?.type ?? 'DS')
   const [date, setDate] = useState(evaluation?.date ?? todayDate())
   const [chapterId, setChapterId] = useState(evaluation?.chapterId ?? '')
