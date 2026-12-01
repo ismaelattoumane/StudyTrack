@@ -32,3 +32,4 @@ Paramètres → Synchronisation : collez l'adresse du serveur et choisissez une 
 - Un seul utilisateur par phrase secrète. Pas de fusion automatique : si vous modifiez deux appareils sans synchroniser,
   l'application vous demande quelle version garder.
 - Gratuit dans les limites du plan Cloudflare Workers et KV (très au-dessus d'un usage personnel).
+id = "de5c0d8165c145b2a568375d90361046"

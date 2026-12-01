@@ -6,7 +6,7 @@ compatibility_date = "2025-01-01"
 # puis collez ci-dessous l'identifiant affiché.
 [[kv_namespaces]]
 binding = "DATA"
-id = "REMPLACEZ_PAR_L_ID_DU_NAMESPACE"
+id = "de5c0d8165c145b2a568375d90361046"
 
 [vars]
 # Adresses autorisées à appeler le serveur, séparées par des virgules (ex. "https://studytrack.example.com,http://localhost:5173").
