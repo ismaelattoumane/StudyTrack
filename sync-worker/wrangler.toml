@@ -1,0 +1,14 @@
+name = "studytrack-sync"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Créez le stockage avec :  npx wrangler kv namespace create DATA
+# puis collez ci-dessous l'identifiant affiché.
+[[kv_namespaces]]
+binding = "DATA"
+id = "REMPLACEZ_PAR_L_ID_DU_NAMESPACE"
+
+[vars]
+# Adresses autorisées à appeler le serveur, séparées par des virgules (ex. "https://studytrack.example.com,http://localhost:5173").
+# "*" autorise tout : acceptable ici car les données sont chiffrées et protégées par le jeton.
+ALLOWED_ORIGINS = "*"
