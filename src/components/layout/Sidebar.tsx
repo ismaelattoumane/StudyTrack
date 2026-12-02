@@ -49,7 +49,7 @@ export function Sidebar() {
       {open && <div className="md:hidden fixed inset-0 z-30 bg-black/60" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 transition-transform md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 transition-transform md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
