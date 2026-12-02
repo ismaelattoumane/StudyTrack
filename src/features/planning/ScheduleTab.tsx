@@ -7,6 +7,9 @@ import { plannerPrefsSchema } from '../../types/schemas'
 import type { PlannerPrefs, ScheduleSlot } from '../../types/planner'
 import { fieldErrors, parseNumber } from '../../utils/forms'
 import { WEEKDAY_LABELS } from '../../utils/labels'
+import { WeekGrid } from './WeekGrid'
+import { weekStartOf } from '../../services/weekLayout'
+import { currentMoment } from './planningActions'
 
 function SlotForm() {
   const { data, run } = useAppData()
@@ -154,6 +157,7 @@ function PrefsForm({ prefs }: { prefs: PlannerPrefs }) {
 export function ScheduleTab() {
   const { data, run } = useAppData()
   const [actionError, setActionError] = useState<string | null>(null)
+  const [today] = useState(() => currentMoment().date)
   if (!data) return null
   const planner = data.planner
 
@@ -165,6 +169,12 @@ export function ScheduleTab() {
 
   return (
     <div className="space-y-6">
+      {planner.schedule.length > 0 && (
+        <Card>
+          <h2 className="mb-3 text-xl font-bold">📆 Ma semaine type</h2>
+          <WeekGrid weekStart={weekStartOf(today)} mode="classes" />
+        </Card>
+      )}
       <Card>
         <h2 className="font-medium">Mon emploi du temps</h2>
         <p className="mt-1 text-sm text-text-secondary">Les révisions ne sont jamais proposées pendant ces créneaux (cours, sport, trajets…).</p>
