@@ -12,3 +12,9 @@ id = "REMPLACEZ_PAR_L_ID_DU_NAMESPACE"
 # Adresses autorisées à appeler le serveur, séparées par des virgules (ex. "https://studytrack.example.com,http://localhost:5173").
 # "*" autorise tout : acceptable ici car les données sont chiffrées et protégées par le jeton.
 ALLOWED_ORIGINS = "*"
+# Modèle gratuit utilisé par l'assistant (certains modèles exigent un plan payant : voir la doc Workers AI).
+CHAT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+
+# Assistant IA (offre gratuite de Cloudflare : 10 000 « neurons » par jour, sans clé à gérer).
+[ai]
+binding = "AI"

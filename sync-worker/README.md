@@ -26,6 +26,18 @@ Wrangler affiche l'adresse du serveur, du type `https://studytrack-sync.votre-no
 Paramètres → Synchronisation : collez l'adresse du serveur et choisissez une phrase secrète d'au moins 12 caractères
 (la même sur chaque appareil). Cliquez sur « Se connecter ».
 
+## Assistant IA (gratuit)
+
+Le même serveur héberge l'assistant (page « 🤖 Assistant »). Il utilise Workers AI, inclus dans le plan gratuit
+de Cloudflare (10 000 « neurons » par jour, aucune clé à gérer). Après `wrangler deploy`, rien d'autre à faire :
+`wrangler.toml` contient déjà `[ai] binding = "AI"`.
+
+- Il faut avoir activé la synchronisation au moins une fois (le serveur refuse les jetons inconnus : personne d'autre ne peut user votre quota).
+- 60 questions par jour au maximum.
+- Le modèle se règle avec `CHAT_MODEL` dans `wrangler.toml`. Certains modèles exigent un plan payant ; gardez un modèle gratuit
+  (liste : https://developers.cloudflare.com/workers-ai/models/).
+- Les données envoyées (notes, planning, chapitres) ne servent qu'à répondre à la question posée.
+
 ## Limites
 
 - Données jusqu'à environ 6 Mo (largement suffisant pour des notes et des chapitres).
