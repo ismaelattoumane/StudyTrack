@@ -10,6 +10,7 @@ import { SettingsPage } from '../../features/settings/SettingsPage'
 import { ReportPage } from '../../features/report/ReportPage'
 import { BacPage } from '../../features/bac/BacPage'
 import { PlanningPage } from '../../features/planning/PlanningPage'
+import { AssistantPage } from '../../features/assistant/AssistantPage'
 import { SearchPage } from '../../features/search/SearchPage'
 
 function NotFound() {
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route path="/bulletin" element={<ReportPage />} />
         <Route path="/bac" element={<BacPage />} />
         <Route path="/planning" element={<PlanningPage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

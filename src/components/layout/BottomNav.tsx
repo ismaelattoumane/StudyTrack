@@ -4,7 +4,7 @@ const items = [
   { to: '/', label: '🏠 Accueil', end: true },
   { to: '/subjects', label: '📚 Matières', end: false },
   { to: '/planning', label: '🗓️ Planning', end: false },
-  { to: '/bac', label: '🎓 Bac', end: false },
+  { to: '/assistant', label: '🤖 Assistant', end: false },
   { to: '/revisions', label: '✏️ Révisions', end: false },
 ]
 
