@@ -65,6 +65,12 @@ function columns(header: string[], wanted: Record<string, string[]>): Record<str
   return out
 }
 
+/** Index d'une colonne facultative, -1 si absente. */
+function optionalColumn(header: string[], names: string[]): number {
+  const norm = header.map(normalizeText)
+  return norm.findIndex((h) => names.some((n) => h === n || h.startsWith(n)))
+}
+
 // ---------- Emploi du temps ----------
 
 const WEEKDAYS: Record<string, number> = { lun: 1, mar: 2, mer: 3, jeu: 4, ven: 5, sam: 6, dim: 7, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6, dimanche: 7 }
@@ -205,6 +211,10 @@ export interface ImportedEvaluation {
   type: EvaluationType
   date: string
   chapterName: string | null
+  /** Stats de classe, si le fichier a ces colonnes (« moyenne classe », « plus haute », « plus basse »). */
+  classAverage: number | null
+  classMax: number | null
+  classMin: number | null
 }
 
 export interface EvaluationsParse {
@@ -224,6 +234,17 @@ export function parseEvaluationsCsv(text: string, schoolYearStart: number): Eval
     date: ['date'],
     chapter: ['chapitre'],
   })
+  const header = rows[0]!
+  const classCols = {
+    avg: optionalColumn(header, ['moyenne classe', 'moyenne de la classe', 'moy classe', 'moyenne']),
+    max: optionalColumn(header, ['note la plus haute', 'plus haute', 'note max classe', 'max classe']),
+    min: optionalColumn(header, ['note la plus basse', 'plus basse', 'note min classe', 'min classe']),
+  }
+  const classValue = (r: string[], idx: number): number | null => {
+    if (idx < 0) return null
+    const v = parseNumber(r[idx] ?? '')
+    return v === null || Number.isNaN(v) || v < 0 ? null : v
+  }
   const out: ImportedEvaluation[] = []
   const skipped: string[] = []
   rows.slice(1).forEach((r, i) => {
@@ -253,6 +274,9 @@ export function parseEvaluationsCsv(text: string, schoolYearStart: number): Eval
       type: lookup(TYPES, normalizeText(r[col.type!] ?? '')) ?? 'DS',
       date,
       chapterName: chapter === '' ? null : chapter,
+      classAverage: classValue(r, classCols.avg),
+      classMax: classValue(r, classCols.max),
+      classMin: classValue(r, classCols.min),
     })
   })
   return { rows: out, skipped }
@@ -378,7 +402,7 @@ export function planEvaluationImport(
         chaptersCreated++
       }
     }
-    evaluations.push({ id: newId(), subjectId, title, score: r.score, maxScore: r.maxScore, coefficient: r.coefficientAssumed ? (subjects.find((s) => s.id === subjectId)?.defaultCoefficient ?? r.coefficient) : r.coefficient, type: r.type, date: r.date, chapterId, comment: null, createdAt: nowIso, updatedAt: nowIso })
+    evaluations.push({ id: newId(), subjectId, title, score: r.score, maxScore: r.maxScore, coefficient: r.coefficientAssumed ? (subjects.find((s) => s.id === subjectId)?.defaultCoefficient ?? r.coefficient) : r.coefficient, type: r.type, date: r.date, chapterId, comment: null, classAverage: r.classAverage, classMax: r.classMax, classMin: r.classMin, createdAt: nowIso, updatedAt: nowIso })
     evaluationsAdded++
   }
 

@@ -26,6 +26,10 @@ export interface Evaluation {
   date: string
   chapterId: string | null
   comment: string | null
+  /** Stats de la classe, dans la même unité que la note (facultatif). */
+  classAverage?: number | null
+  classMax?: number | null
+  classMin?: number | null
   createdAt: string
   updatedAt: string
 }

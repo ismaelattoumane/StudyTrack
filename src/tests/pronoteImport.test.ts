@@ -114,6 +114,19 @@ describe('mergeSchedule', () => {
   })
 })
 
+describe('parseEvaluationsCsv : stats de classe facultatives', () => {
+  const csv = 'Nom;Note obtenue;Note maximale;Coefficient;Type;Date;Chapitre;Moyenne classe;Note la plus haute;Note la plus basse\nPHILOSOPHIE > PHILOSOPHIE - Dissertation;12;20;1;DS;01/12/2026;;13,5;15;12\nHISTOIRE > HISTOIRE - Quiz;10;20;1;DS;02/12/2026;;;;\n'
+  it('lit les colonnes de classe quand elles existent', () => {
+    const r = parseEvaluationsCsv(csv, 2026)
+    expect(r.rows[0]).toMatchObject({ classAverage: 13.5, classMax: 15, classMin: 12 })
+    expect(r.rows[1]).toMatchObject({ classAverage: null, classMax: null, classMin: null })
+  })
+  it('reste compatible avec un fichier sans ces colonnes', () => {
+    const r = parseEvaluationsCsv('Nom;Note obtenue;Note maximale;Coefficient;Type;Date;Chapitre\nMATHS > MATHS - DS;12;20;1;DS;01/12/2026;\n', 2026)
+    expect(r.rows[0]).toMatchObject({ classAverage: null, classMax: null, classMin: null })
+  })
+})
+
 describe('parseEvaluationsCsv', () => {
   const r = parseEvaluationsCsv(EVALS, 2026)
   it('lit toutes les lignes', () => {

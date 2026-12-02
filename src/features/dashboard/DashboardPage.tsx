@@ -19,6 +19,7 @@ import {
   subjectAverages,
 } from '../../services/calculations'
 import { TodayCard } from './TodayCard'
+import { classSummary, formatDiff } from '../../services/classComparison'
 import { mergeSeries } from '../../utils/chartData'
 import { formatDate, formatNote, formatNumber, formatPercent } from '../../utils/format'
 import { OBJECTIVE_TYPE_LABELS, OBJECTIVE_UNITS } from '../../utils/labels'
@@ -67,6 +68,7 @@ export function DashboardPage() {
   const notions = data.notions.filter((n) => chapterIds.has(n.chapterId))
 
   const items = subjectAverages(data.subjects, data.evaluations)
+  const vsClass = classSummary(evaluations)
   const general = generalAverage(items.map((i) => ({ subjectId: i.subjectId, average: i.average })), mode, weights)
   const ranked = ranking(items)
   const progress = chapterProgress(chapters)
@@ -107,6 +109,7 @@ export function DashboardPage() {
         <Stat i={2} label="Évaluations" value={String(evaluations.length)} />
         <Stat i={3} label="Chapitres terminés" value={`${progress.finished} / ${progress.total}`} detail={`${progress.mastered} maîtrisé(s)`} />
         <Stat i={4} label="Notions maîtrisées" value={`${mastery.byLevel.mastered} / ${mastery.total}`} />
+        {vsClass && <Stat i={5} label="Où je me situe" value={`${formatDiff(vsClass.diff)} pt`} detail={vsClass.level === 'above' ? 'Au-dessus de la moyenne de classe' : vsClass.level === 'below' ? 'Sous la moyenne de classe' : 'Dans la moyenne de classe'} />}
         <Card>
           <p className="text-sm text-text-secondary mb-2">Progression générale</p>
           <ProgressBar value={progressPercent(chapters)} label="Chapitres terminés ou maîtrisés" />
