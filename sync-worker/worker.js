@@ -41,6 +41,30 @@ async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** Les modèles Workers AI n'ont pas tous le même format de réponse : on essaie les formats connus. */
+function extractReply(out) {
+  if (typeof out === 'string') return out
+  if (!out || typeof out !== 'object') return null
+  const asText = (v) => {
+    if (typeof v === 'string') return v
+    if (Array.isArray(v)) return v.map((p) => (typeof p === 'string' ? p : p && typeof p.text === 'string' ? p.text : '')).join('')
+    return null
+  }
+  const candidates = [
+    out.response,
+    out.result && out.result.response,
+    out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content,
+    out.choices && out.choices[0] && out.choices[0].text,
+    out.output_text,
+    Array.isArray(out.output) ? out.output.filter((o) => o && o.type === 'message').map((o) => asText(o.content) || '').join('') : null,
+  ]
+  for (const c of candidates) {
+    const t = asText(c)
+    if (typeof t === 'string' && t.trim() !== '') return t
+  }
+  return null
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env)
@@ -81,9 +105,14 @@ export default {
       await env.DATA.put(counterKey, String(used + 1), { expirationTtl: 172800 })
 
       try {
-        const out = await env.AI.run(env.CHAT_MODEL || CHAT_MODEL_DEFAULT, { messages, max_tokens: 700, temperature: 0.3 })
-        const reply = typeof out?.response === 'string' ? out.response : out?.choices?.[0]?.message?.content
-        if (typeof reply !== 'string' || reply.trim() === '') return json({ error: 'Réponse vide de l’IA' }, 502, cors)
+        const out = await env.AI.run(env.CHAT_MODEL || CHAT_MODEL_DEFAULT, { messages, max_tokens: 1500, temperature: 0.3 })
+        const reply = extractReply(out)
+        if (reply === null) {
+          const finish = out && out.choices && out.choices[0] && out.choices[0].finish_reason
+          const keys = out && typeof out === 'object' ? Object.keys(out).join(',') : typeof out
+          console.log('Réponse IA vide', JSON.stringify(out).slice(0, 500))
+          return json({ error: `Réponse vide de l’IA (format : ${keys}${finish ? `, fin : ${finish}` : ''})` }, 502, cors)
+        }
         return json({ reply, remaining: CHAT_DAILY_LIMIT - used - 1 }, 200, cors)
       } catch (e) {
         return json({ error: 'L’IA est indisponible (quota gratuit du jour atteint ?)' }, 502, cors)
