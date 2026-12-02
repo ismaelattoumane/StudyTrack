@@ -6,11 +6,14 @@ import { addDays, weekdayOf } from '../../services/planner'
 import { formatDay } from '../../utils/format'
 import { PLAN_STATUS_LABELS } from '../../utils/labels'
 import { currentMoment } from './planningActions'
+import { PlanItemModal } from './PlanItemModal'
+import { WeekGrid } from './WeekGrid'
+import { weekStartOf } from '../../services/weekLayout'
 
 const HORIZON_DAYS = 14
 
 /** Vue chronologique des 14 prochains jours : cours, séances de révision et évaluations. */
-export function AgendaTab() {
+function AgendaList() {
   const { data } = useAppData()
   const [now] = useState(() => currentMoment())
   if (!data) return null
@@ -71,5 +74,61 @@ export function AgendaTab() {
         </li>
       ))}
     </ul>
+  )
+}
+
+const LEGEND = [
+  ['▮', 'Révision acceptée'],
+  ['┅', 'Proposée'],
+  ['✅', 'Faite'],
+  ['📌', 'Évaluation'],
+]
+
+/** Agenda : semaine en grille colorée (par défaut) ou liste des 14 prochains jours. */
+export function AgendaTab() {
+  const { data } = useAppData()
+  const [now] = useState(() => currentMoment())
+  const [view, setView] = useState<'week' | 'list'>('week')
+  const [offset, setOffset] = useState(0)
+  const [editing, setEditing] = useState<string | null>(null)
+  if (!data) return null
+
+  const weekStart = addDays(weekStartOf(now.date), offset * 7)
+  const item = editing ? data.planner.planItems.find((i) => i.id === editing) : undefined
+  const exam = item ? data.planner.exams.find((e) => e.id === item.examId) : undefined
+
+  const pill = (active: boolean) =>
+    `min-h-11 rounded-xl px-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-accent ${active ? 'gradient-fun text-bg' : 'bg-interactive text-text-secondary'}`
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={pill(view === 'week')} onClick={() => setView('week')} aria-pressed={view === 'week'}>📅 Semaine</button>
+        <button type="button" className={pill(view === 'list')} onClick={() => setView('list')} aria-pressed={view === 'list'}>📋 Liste</button>
+        {view === 'week' && (
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" className={pill(false)} onClick={() => setOffset((o) => o - 1)} aria-label="Semaine précédente">◀</button>
+            <button type="button" className={pill(offset === 0)} onClick={() => setOffset(0)}>Aujourd’hui</button>
+            <button type="button" className={pill(false)} onClick={() => setOffset((o) => o + 1)} aria-label="Semaine suivante">▶</button>
+          </div>
+        )}
+      </div>
+
+      {view === 'list' ? (
+        <AgendaList />
+      ) : (
+        <>
+          <p className="font-semibold capitalize">Semaine du {formatDay(weekStart)}</p>
+          <WeekGrid weekStart={weekStart} onPlanItemClick={setEditing} />
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-secondary">
+            {LEGEND.map(([icon, label]) => (
+              <span key={label}>{icon} {label}</span>
+            ))}
+            <span>Touche une séance pour la modifier</span>
+          </p>
+        </>
+      )}
+      {item && exam && <PlanItemModal item={item} exam={exam} onClose={() => setEditing(null)} />}
+    </div>
   )
 }
