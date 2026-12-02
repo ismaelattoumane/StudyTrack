@@ -19,6 +19,7 @@ import {
   subjectAverages,
 } from '../../services/calculations'
 import { TodayCard } from './TodayCard'
+import { BadgesCard } from './BadgesCard'
 import { classSummary, formatDiff } from '../../services/classComparison'
 import { mergeSeries } from '../../utils/chartData'
 import { formatDate, formatNote, formatNumber, formatPercent } from '../../utils/format'
@@ -102,6 +103,8 @@ export function DashboardPage() {
       </div>
 
       <TodayCard />
+
+      <BadgesCard />
 
       <section aria-label="Indicateurs généraux" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat i={0} label="Moyenne générale" value={general === null ? '—' : `${formatNote(general)} / 20`} detail={mode === 'weighted' ? 'Moyenne pondérée par matière' : 'Chaque matière a le même poids'} />

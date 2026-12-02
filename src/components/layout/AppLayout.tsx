@@ -3,6 +3,7 @@ import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { QuickAdd } from './QuickAdd'
 import { FocusOverlay } from './FocusOverlay'
+import { BadgeToast } from './BadgeToast'
 import { Alert } from '../ui'
 import { useAppData } from '../../hooks/useAppData'
 import { useAutoSync } from '../../hooks/useSync'
@@ -28,6 +29,7 @@ export function AppLayout() {
       <BottomNav />
       <QuickAdd />
       <FocusOverlay />
+      {data && <BadgeToast data={data} />}
     </div>
   )
 }
