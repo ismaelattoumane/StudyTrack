@@ -1,44 +1,32 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Button, Card, LoadingState } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
 import { askAssistant, NOT_CONFIGURED, type ChatMessage } from '../../services/assistant/client'
 import { buildAssistantContext } from '../../services/assistant/context'
-import { parseReply, resolveAction, type Resolution } from '../../services/assistant/actions'
+import { parseReply, resolveAction } from '../../services/assistant/actions'
 import { executeResolved, type Undo } from '../../services/assistant/execute'
 import { QUICK_QUESTIONS, systemPrompt } from '../../services/assistant/prompt'
 import { loadConfig } from '../../services/sync/syncStore'
+import { loadHistory, saveHistory, type ActionCard, type Message } from '../../services/assistant/history'
+import { Markdown } from '../../components/Markdown'
 import { currentMoment } from '../planning/planningActions'
-
-type ActionStatus = 'pending' | 'done' | 'cancelled' | 'undone' | 'error'
-
-interface ActionCard {
-  id: string
-  resolution: Resolution
-  status: ActionStatus
-  error?: string
-  undo?: Undo
-}
-
-interface Message {
-  id: string
-  role: 'user' | 'assistant'
-  text: string
-  actions: ActionCard[]
-  rejected: number
-}
 
 const MAX_HISTORY = 6
 
 export function AssistantPage() {
   const { data, error, run } = useAppData()
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<Message[]>(() => loadHistory())
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [configured] = useState(() => loadConfig() !== null)
   const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    saveHistory(messages)
+  }, [messages])
 
   if (!data) return <LoadingState error={error} />
 
@@ -105,7 +93,12 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 pb-28">
-      <h1 className="text-3xl font-bold">🤖 Assistant</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-3xl font-bold">🤖 Assistant</h1>
+        {messages.length > 0 && (
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setMessages([]); setProblem(null) }}>🗑️ Nouvelle conversation</Button>
+        )}
+      </div>
 
       {!configured && (
         <Alert tone="warning">
@@ -139,7 +132,7 @@ export function AssistantPage() {
         {messages.map((m) => (
           <li key={m.id} className={m.role === 'user' ? 'flex justify-end' : ''}>
             <div className={`max-w-[92%] rounded-2xl px-4 py-3 text-base ${m.role === 'user' ? 'gradient-fun font-semibold text-bg' : 'border border-border bg-card'}`}>
-              <p className="whitespace-pre-wrap">{m.text}</p>
+              {m.role === 'user' ? <p className="whitespace-pre-wrap">{m.text}</p> : <Markdown text={m.text} />}
               {m.actions.map((a) => (
                 <div key={a.id} className="mt-3 rounded-xl border border-border bg-surface p-3">
                   {a.resolution.ok ? (
@@ -158,6 +151,7 @@ export function AssistantPage() {
                         </p>
                       )}
                       {a.status === 'cancelled' && <p className="mt-2 text-text-secondary">Ignoré</p>}
+                      {a.status === 'expired' && <p className="mt-2 text-text-secondary">⌛ Proposition périmée : redemande-la</p>}
                       {a.status === 'undone' && <p className="mt-2 text-text-secondary">↩️ Annulé</p>}
                       {a.error && <p className="mt-2 text-error" role="alert">{a.error}</p>}
                     </>
