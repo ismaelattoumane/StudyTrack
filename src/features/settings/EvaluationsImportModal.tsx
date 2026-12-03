@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Alert, Button, Input, Modal, Select } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
-import { exportBackup, importBackup, SCHEMA_VERSION, type BackupFile } from '../../services/backup/backup'
+import { SCHEMA_VERSION, type BackupFile } from '../../services/backup/backup'
+import { importEvaluations, summarizeEvaluationImport } from './importActions'
 import { autoMapSubjects, planEvaluationImport, type EvaluationsParse, type SubjectChoice } from '../../services/pronoteImport'
 import type { SubjectCategory } from '../../types'
 import { SUBJECT_COLORS } from '../../utils/colors'
@@ -63,20 +64,15 @@ export function EvaluationsImportModal({ parsed, onClose, onDone }: Props) {
     setError(null)
     setBusy(true)
     try {
-      const fresh = await exportBackup(storage)
-      const result = planEvaluationImport(fresh, parsed.rows, mapping, { includeUngraded, createChapters }, () => crypto.randomUUID(), new Date().toISOString(), COLORS)
-      const err = await run(() => importBackup(storage, result.file))
+      let summary = ''
+      const err = await run(async () => {
+        summary = summarizeEvaluationImport(await importEvaluations(storage, parsed.rows, mapping, { includeUngraded, createChapters }))
+      })
       if (err) {
-        setError(`Import échoué, vos données sont intactes. ${err}`)
+        setError(`Import échoué, vos données actuelles sont intactes. ${err}`)
         return
       }
-      onDone(
-        `${plural(result.evaluationsAdded, 'évaluation importée', 'évaluations importées')}` +
-          (result.subjectsCreated ? `, ${plural(result.subjectsCreated, 'matière créée', 'matières créées')}` : '') +
-          (result.chaptersCreated ? `, ${plural(result.chaptersCreated, 'chapitre créé', 'chapitres créés')}` : '') +
-          (result.duplicates ? `, ${plural(result.duplicates, 'doublon ignoré', 'doublons ignorés')}` : '') +
-          '.'
-      )
+      onDone(summary)
       onClose()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))

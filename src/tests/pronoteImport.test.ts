@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  autoMapSubjects, mergeSchedule, normalizeText, parseCsv, parseEvaluationsCsv, parsePronoteDate, parseScheduleCsv,
+  autoMapSubjects, detectCsvKind, mergeSchedule, normalizeText, parseCsv, parseEvaluationsCsv, parsePronoteDate, parseScheduleCsv,
   planEvaluationImport, prettifySubjectName, splitEvaluationName,
 } from '../services/pronoteImport'
 import { validateBackup, SCHEMA_VERSION, type BackupFile } from '../services/backup/backup'
@@ -253,5 +253,16 @@ describe('codes de notes Pronote', () => {
     const r = parseEvaluationsCsv('Nom;Note obtenue;Note maximale;Coefficient;Type;Date;Chapitre\nMATHS - a;Abs.;20;;;1 oct.;\nMATHS - b;Disp.;20;;;2 oct.;\nMATHS - c;-3;20;;;3 oct.;\n', 2026)
     expect(r.rows.map((x) => x.score)).toEqual([null, null])
     expect(r.skipped).toHaveLength(1)
+  })
+})
+
+describe('detectCsvKind', () => {
+  it('reconnaît emploi du temps et évaluations d’après l’en-tête', () => {
+    expect(detectCsvKind('Cours;Jours;Début;Fin\nMATHS;lundi;08:00;09:00\n')).toBe('schedule')
+    expect(detectCsvKind('Nom;Note obtenue;Note maximale;Coefficient;Type;Date;Chapitre\n')).toBe('evaluations')
+  })
+  it('refuse un fichier inconnu ou vide', () => {
+    expect(detectCsvKind('a;b;c\n1;2;3\n')).toBeNull()
+    expect(detectCsvKind('')).toBeNull()
   })
 })

@@ -99,7 +99,7 @@ function padTime(t: string): string | null {
 export function parseScheduleCsv(text: string): ScheduleParse {
   const rows = parseCsv(text)
   if (rows.length === 0) throw new Error('Le fichier est vide')
-  const col = columns(rows[0]!, { label: ['cours', 'matiere'], day: ['jours', 'jour'], start: ['debut'], end: ['fin'] })
+  const col = columns(rows[0]!, SCHEDULE_COLUMNS)
   const slots: ImportedSlot[] = []
   const skipped: string[] = []
   const seen = new Set<string>()
@@ -141,6 +141,30 @@ export function mergeSchedule(planner: PlannerData, slots: ImportedSlot[], mode:
     added.push({ id: newId(), ...s })
   }
   return { ...planner, schedule: [...base, ...added] }
+}
+
+export type CsvKind = 'schedule' | 'evaluations'
+
+const SCHEDULE_COLUMNS = { label: ['cours', 'matiere'], day: ['jours', 'jour'], start: ['debut'], end: ['fin'] }
+const EVALUATION_COLUMNS = { name: ['nom'], score: ['note obtenue', 'note'], max: ['note maximale', 'bareme'], coef: ['coefficient', 'coef'], type: ['type'], date: ['date'], chapter: ['chapitre'] }
+
+/** Reconnaît le type d'un fichier CSV d'après son en-tête (emploi du temps ou évaluations), null si inconnu. */
+export function detectCsvKind(text: string): CsvKind | null {
+  const rows = parseCsv(text)
+  const header = rows[0]
+  if (!header) return null
+  try {
+    columns(header, EVALUATION_COLUMNS)
+    return 'evaluations'
+  } catch {
+    // pas des évaluations
+  }
+  try {
+    columns(header, SCHEDULE_COLUMNS)
+    return 'schedule'
+  } catch {
+    return null
+  }
 }
 
 // ---------- Évaluations ----------
@@ -225,15 +249,7 @@ export interface EvaluationsParse {
 export function parseEvaluationsCsv(text: string, schoolYearStart: number): EvaluationsParse {
   const rows = parseCsv(text)
   if (rows.length === 0) throw new Error('Le fichier est vide')
-  const col = columns(rows[0]!, {
-    name: ['nom'],
-    score: ['note obtenue', 'note'],
-    max: ['note maximale', 'bareme'],
-    coef: ['coefficient', 'coef'],
-    type: ['type'],
-    date: ['date'],
-    chapter: ['chapitre'],
-  })
+  const col = columns(rows[0]!, EVALUATION_COLUMNS)
   const header = rows[0]!
   const classCols = {
     avg: optionalColumn(header, ['moyenne classe', 'moyenne de la classe', 'moy classe', 'moyenne']),
