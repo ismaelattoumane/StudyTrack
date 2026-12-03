@@ -53,6 +53,37 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Sensation d'appli : pas de zoom au double toucher, pas de rebond de défilement, pas de sélection accidentelle. */
+html,
+body {
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+}
+button,
+nav,
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.skeleton {
+  border-radius: 1rem;
+  background: var(--color-interactive);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
 @media (max-width: 767px) {
   input,
   select,

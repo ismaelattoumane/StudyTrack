@@ -87,9 +87,12 @@ function BacForm({ planner, subjects, evaluations }: FormProps) {
         )}
         <div className="mt-4">
           <ProgressBar value={percentKnown} label="Part du bac prise en compte" />
-          <p className="mt-1 text-xs text-text-secondary">
-            {result.knownCoef} points de coefficient sur {TOTAL_COEFFICIENT} pris en compte. Les épreuves de terminale (philosophie, grand oral, spécialités) ne sont pas comptées tant que vous n’y avez pas saisi de note. Les options facultatives ne sont pas incluses.
-          </p>
+          <details className="mt-1 text-xs text-text-secondary">
+            <summary className="cursor-pointer py-1">{result.knownCoef} points sur {TOTAL_COEFFICIENT} pris en compte — détails</summary>
+            <p className="mt-1">
+              Les épreuves de terminale (philosophie, grand oral, spécialités) ne sont pas comptées tant que vous n’y avez pas saisi de note. Les options facultatives ne sont pas incluses.
+            </p>
+          </details>
         </div>
       </Card>
 
@@ -214,7 +217,7 @@ export function BacPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Bac</h1>
       <p className="text-sm text-text-secondary">
-        Baccalauréat général, session 2027. Le résultat affiché est provisoire : il se base uniquement sur ce qui est déjà noté.
+        Bac général 2027 · résultat provisoire (notes déjà saisies).
       </p>
       <BacForm planner={data.planner} subjects={data.subjects.filter((s) => !s.isArchived)} evaluations={data.evaluations} />
     </div>
