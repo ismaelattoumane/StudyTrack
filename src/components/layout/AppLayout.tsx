@@ -9,12 +9,14 @@ import { useAppData } from '../../hooks/useAppData'
 import { useAutoSync } from '../../hooks/useSync'
 import { useReminders } from '../../hooks/useReminders'
 import { useTouchGestures } from '../../hooks/useTouchGestures'
+import { useExtensionImport } from '../../hooks/useExtensionImport'
 
 export function AppLayout() {
   const { data, error } = useAppData()
   useAutoSync()
   useReminders()
   useTouchGestures()
+  useExtensionImport()
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a
