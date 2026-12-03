@@ -167,6 +167,15 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
                       <td className="px-4 py-3">{formatNumber(e.coefficient)}</td>
                       <td className="px-4 py-3">
                         <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant={e.optional ? 'primary' : 'ghost'}
+                            aria-pressed={e.optional === true}
+                            aria-label={`${e.optional ? 'Rendre obligatoire' : 'Rendre optionnelle'} ${e.title}`}
+                            onClick={async () => setActionError(await run(() => storage.updateEvaluation(e.id, { optional: !e.optional })))}
+                          >
+                            ⭐
+                          </Button>
                           <Button size="sm" variant="secondary" onClick={() => setForm(e)} aria-label={`Modifier ${e.title}`}>Modifier</Button>
                           <Button size="sm" variant="danger" onClick={() => setToDelete(e)} aria-label={`Supprimer ${e.title}`}>Supprimer</Button>
                         </div>
