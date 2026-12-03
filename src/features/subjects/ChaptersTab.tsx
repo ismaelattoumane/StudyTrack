@@ -9,6 +9,7 @@ import { CHAPTER_STATUS_LABELS, CHAPTER_STATUS_VARIANTS, optionsOf } from '../..
 import { formatDate, plural } from '../../utils/format'
 import { errorMessage } from '../../utils/forms'
 import { ChapterFormModal } from './ChapterFormModal'
+import { FlashcardsModal } from './FlashcardsModal'
 
 interface Props {
   subject: Subject
@@ -22,6 +23,7 @@ export function ChaptersTab({ subject, chapters, notions }: Props) {
   const [form, setForm] = useState<Chapter | 'new' | null>(null)
   const [statusFilter, setStatusFilter] = useState<ChapterStatus | ''>('')
   const [toDelete, setToDelete] = useState<{ chapter: Chapter; impact: ChapterDeletionImpact } | null>(null)
+  const [cardsFor, setCardsFor] = useState<Chapter | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const progress = chapterProgress(chapters)
@@ -115,6 +117,7 @@ export function ChaptersTab({ subject, chapters, notions }: Props) {
                         <option key={o.value} value={o.value}>{o.label}</option>
                       ))}
                     </select>
+                    <Button size="sm" onClick={() => setCardsFor(c)} aria-label={`Fiches de ${c.title}`}>🃏 Fiches</Button>
                     <Button size="sm" variant="secondary" onClick={() => setForm(c)} aria-label={`Modifier ${c.title}`}>Modifier</Button>
                     <Button size="sm" variant="danger" onClick={() => requestDelete(c)} aria-label={`Supprimer ${c.title}`}>Supprimer</Button>
                   </div>
@@ -125,6 +128,7 @@ export function ChaptersTab({ subject, chapters, notions }: Props) {
         </ul>
       )}
 
+      {cardsFor && <FlashcardsModal key={cardsFor.id} subject={subject} chapter={cardsFor} notions={notions.filter((n) => n.chapterId === cardsFor.id)} onClose={() => setCardsFor(null)} />}
       {form !== null && <ChapterFormModal key={form === 'new' ? 'new' : form.id} subject={subject} chapter={form === 'new' ? null : form} onClose={() => setForm(null)} />}
 
       <ConfirmDialog
