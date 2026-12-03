@@ -7,6 +7,7 @@ const items = [
   { to: '/', label: '🏠 Accueil' },
   { to: '/subjects', label: '📚 Matières' },
   { to: '/assistant', label: '🤖 Assistant' },
+  { to: '/badges', label: '🏆 Badges' },
   { to: '/planning', label: '🗓️ Planning' },
   { to: '/bulletin', label: '📄 Bulletin' },
   { to: '/bac', label: '🎓 Bac' },

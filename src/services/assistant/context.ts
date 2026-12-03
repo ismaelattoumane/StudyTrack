@@ -3,6 +3,7 @@ import { addDays } from '../planner'
 import { computeBac } from '../bac'
 import { generalAverage, subjectAverages } from '../calculations'
 import { computeStreak } from '../streak'
+import { classSummary, formatDiff } from '../classComparison'
 import { resolveSettings } from '../../utils/settings'
 import { formatNote } from '../../utils/format'
 
@@ -111,8 +112,13 @@ export function buildAssistantContext(data: AppData, today: string): AssistantCo
     .filter((e) => subjectRef.has(e.subjectId) && e.score !== null && e.score !== undefined)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, MAX_RECENT_EVALS)
-  lines.push('', 'DERNIÈRES NOTES (matière | date | type | note | coefficient | titre)')
-  for (const e of recent) lines.push(`${subjectRef.get(e.subjectId)} | ${e.date} | ${e.type} | ${e.score}/${e.maxScore} | ${e.coefficient} | ${clean(e.title)}`)
+  lines.push('', 'DERNIÈRES NOTES (matière | date | type | note | coefficient | titre | classe : moyenne, min–max)')
+  for (const e of recent) {
+    const cls = e.classAverage != null ? `classe ${e.classAverage}${e.classMin != null && e.classMax != null ? ` (${e.classMin}–${e.classMax})` : ''}` : '-'
+    lines.push(`${subjectRef.get(e.subjectId)} | ${e.date} | ${e.type} | ${e.score}/${e.maxScore} | ${e.coefficient} | ${clean(e.title)} | ${cls}`)
+  }
+  const vs = classSummary(data.evaluations.filter((e) => subjectRef.has(e.subjectId)))
+  if (vs) lines.push(`ÉCART MOYEN À LA CLASSE : ${formatDiff(vs.diff)} pt sur 20 (${vs.count} notes avec stats de classe)`)
 
   const streak = computeStreak([...data.revisionSessions.map((r) => r.date), ...data.planner.planItems.filter((i) => i.status === 'done').map((i) => i.date)], today)
   lines.push('', `SÉRIE DE RÉVISION : ${streak.current} jour(s) d'affilée, ${streak.doneToday ? 'révision du jour faite' : 'pas encore révisé aujourd’hui'}`)

@@ -30,6 +30,9 @@ export const evaluationSchema = z.object({
   date: isoDate,
   chapterId: z.string().nullable().optional(),
   comment: z.string().nullable().optional(),
+  classAverage: z.number({ error: 'Valeur invalide' }).min(0, 'Valeur négative impossible').nullable().optional(),
+  classMax: z.number({ error: 'Valeur invalide' }).min(0, 'Valeur négative impossible').nullable().optional(),
+  classMin: z.number({ error: 'Valeur invalide' }).min(0, 'Valeur négative impossible').nullable().optional(),
 })
 
 export const chapterSchema = z.object({

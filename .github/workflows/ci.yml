@@ -1,0 +1,40 @@
+name: Vérifications
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verifier:
+    name: Build, lint, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build (TypeScript + Vite)
+        run: npm run build
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm run test
+      - name: Serveur de synchronisation (syntaxe)
+        run: node --check sync-worker/worker.js
+
+  e2e:
+    name: Tests de bout en bout (informatif)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

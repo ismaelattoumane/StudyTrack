@@ -1,13 +1,14 @@
-import { useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent, type DragEvent } from 'react'
 import { Alert, Button, Card } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
-import { mergeSchedule, parseEvaluationsCsv, parseScheduleCsv, type EvaluationsParse, type ScheduleParse } from '../../services/pronoteImport'
+import { autoMapSubjects, detectCsvKind, mergeSchedule, parseEvaluationsCsv, parseScheduleCsv, type EvaluationsParse, type ScheduleParse } from '../../services/pronoteImport'
 import { errorMessage } from '../../utils/forms'
 import { plural } from '../../utils/format'
 import { resolveSettings } from '../../utils/settings'
 import { WEEKDAY_LABELS } from '../../utils/labels'
 import { EvaluationsImportModal } from './EvaluationsImportModal'
+import { importEvaluations, summarizeEvaluationImport } from './importActions'
 
 /** Année de début de l'année scolaire : celle des réglages, sinon déduite de la date du jour (à partir d'août). */
 function schoolYearStart(schoolYear: string): number {
@@ -24,22 +25,65 @@ export function PronoteImportSection() {
   const [evals, setEvals] = useState<EvaluationsParse | null>(null)
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
   if (!data) return null
   const settings = resolveSettings(data.settings)
 
-  async function readFile(e: ChangeEvent<HTMLInputElement>, handle: (text: string, name: string) => void) {
-    const input = e.target
-    const f = input.files?.[0]
-    if (!f) return
-    setMessage(null)
-    try {
-      handle(await f.text(), f.name)
-    } catch (err) {
-      setMessage({ tone: 'error', text: `Import refusé, vos données sont intactes. ${errorMessage(err)}.` })
-    } finally {
-      input.value = ''
+  /** Import direct quand toutes les matières du fichier existent déjà ; sinon l'écran de rattachement s'ouvre. */
+  async function handleEvaluations(parsed: EvaluationsParse): Promise<string | null> {
+    if (!data) return null
+    const names = [...new Set(parsed.rows.map((r) => r.subjectRaw))]
+    const mapping = autoMapSubjects(names, data.subjects)
+    if (parsed.rows.length === 0 || !names.every((n) => mapping[n]?.kind === 'existing')) {
+      setEvals(parsed)
+      return null
     }
+    let summary = ''
+    const err = await run(async () => {
+      const result = await importEvaluations(storage, parsed.rows, mapping, { includeUngraded: false, createChapters: true })
+      summary = result.evaluationsAdded === 0 ? `✅ Rien de nouveau : tout est déjà à jour${result.duplicates ? ` (${plural(result.duplicates, 'note connue', 'notes connues')})` : ''}.` : `✅ ${summarizeEvaluationImport(result)}`
+    })
+    if (err) throw new Error(err)
+    if (parsed.skipped.length > 0) summary += ` ${plural(parsed.skipped.length, 'ligne ignorée', 'lignes ignorées')}.`
+    return summary
+  }
+
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return
+    setMessage(null)
+    setBusy(true)
+    const done: string[] = []
+    const problems: string[] = []
+    for (const f of files) {
+      try {
+        const text = await f.text()
+        const kind = detectCsvKind(text)
+        if (kind === 'schedule') setSchedule({ parsed: parseScheduleCsv(text), name: f.name })
+        else if (kind === 'evaluations') {
+          const summary = await handleEvaluations(parseEvaluationsCsv(text, schoolYearStart(settings.schoolYear)))
+          if (summary) done.push(summary)
+        } else problems.push(`« ${f.name} » : fichier non reconnu (ni emploi du temps, ni évaluations)`)
+      } catch (err) {
+        problems.push(`« ${f.name} » : ${errorMessage(err)}`)
+      }
+    }
+    setBusy(false)
+    if (problems.length > 0) setMessage({ tone: 'error', text: `Import refusé, vos données sont intactes. ${problems.join(' ; ')}.` })
+    else if (done.length > 0) setMessage({ tone: 'success', text: done.join(' ') })
+  }
+
+  function onPick(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.target
+    const files = Array.from(input.files ?? [])
+    input.value = ''
+    void handleFiles(files)
+  }
+
+  function onDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault()
+    setDragging(false)
+    void handleFiles(Array.from(e.dataTransfer.files))
   }
 
   async function importSchedule() {
@@ -65,59 +109,51 @@ export function PronoteImportSection() {
       </p>
 
       <div className="mt-4 space-y-6">
-        <div>
-          <label htmlFor="import-schedule" className="block text-sm font-medium text-text-secondary mb-1">Emploi du temps (.csv)</label>
-          <input
-            id="import-schedule"
-            type="file"
-            accept=".csv,text/csv"
-            disabled={busy}
-            className="text-sm text-text-secondary"
-            onChange={(e) => void readFile(e, (text, name) => setSchedule({ parsed: parseScheduleCsv(text), name }))}
-          />
-          {schedule && (
-            <div className="mt-3 space-y-3">
-              <Alert tone="info">
-                <p>
-                  « {schedule.name} » : {plural(schedule.parsed.slots.length, 'créneau', 'créneaux')} ({days}).
-                </p>
-                {schedule.parsed.overlaps > 0 && (
-                  <p>
-                    {plural(schedule.parsed.overlaps, 'chevauchement', 'chevauchements')} : cours de semaines A/B ou de groupes différents. Tous sont considérés comme occupés, aucune révision n’est proposée sur ces horaires.
-                  </p>
-                )}
-                {schedule.parsed.skipped.length > 0 && <p>{plural(schedule.parsed.skipped.length, 'ligne ignorée', 'lignes ignorées')} : {schedule.parsed.skipped.slice(0, 3).join(' ; ')}.</p>}
-              </Alert>
-              <fieldset className="space-y-1">
-                <legend className="text-sm font-medium text-text-secondary">Que faire de l’emploi du temps actuel ?</legend>
-                <label className="flex min-h-9 items-center gap-2 text-sm">
-                  <input type="radio" name="schedule-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
-                  Le remplacer par celui du fichier
-                </label>
-                <label className="flex min-h-9 items-center gap-2 text-sm">
-                  <input type="radio" name="schedule-mode" checked={mode === 'append'} onChange={() => setMode('append')} />
-                  Ajouter les créneaux du fichier (sans doublon)
-                </label>
-              </fieldset>
-              <div className="flex gap-2">
-                <Button onClick={() => void importSchedule()} disabled={busy || schedule.parsed.slots.length === 0}>Importer l’emploi du temps</Button>
-                <Button variant="ghost" onClick={() => setSchedule(null)}>Annuler</Button>
-              </div>
-            </div>
-          )}
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className={`rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${dragging ? 'border-accent bg-interactive' : 'border-border'}`}
+        >
+          <p className="text-4xl" aria-hidden="true">📥</p>
+          <p className="mt-2 text-lg font-semibold">Glisse ici tes fichiers Pronote</p>
+          <p className="text-sm text-text-secondary">Emploi du temps ou notes : je reconnais tout seul. Les notes déjà importées sont ignorées.</p>
+          <label className="gradient-fun pop mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-xl px-5 text-base font-bold text-bg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-text">
+            Choisir des fichiers
+            <input type="file" multiple accept=".csv,text/csv" disabled={busy} className="sr-only" onChange={onPick} />
+          </label>
         </div>
 
-        <div>
-          <label htmlFor="import-evals" className="block text-sm font-medium text-text-secondary mb-1">Évaluations et notes (.csv)</label>
-          <input
-            id="import-evals"
-            type="file"
-            accept=".csv,text/csv"
-            disabled={busy}
-            className="text-sm text-text-secondary"
-            onChange={(e) => void readFile(e, (text) => setEvals(parseEvaluationsCsv(text, schoolYearStart(settings.schoolYear))))}
-          />
-        </div>
+        {schedule && (
+          <div className="space-y-3">
+            <Alert tone="info">
+              <p>
+                « {schedule.name} » : {plural(schedule.parsed.slots.length, 'créneau', 'créneaux')} ({days}).
+              </p>
+              {schedule.parsed.overlaps > 0 && (
+                <p>
+                  {plural(schedule.parsed.overlaps, 'chevauchement', 'chevauchements')} : cours de semaines A/B ou de groupes différents. Tous sont considérés comme occupés, aucune révision n’est proposée sur ces horaires.
+                </p>
+              )}
+              {schedule.parsed.skipped.length > 0 && <p>{plural(schedule.parsed.skipped.length, 'ligne ignorée', 'lignes ignorées')} : {schedule.parsed.skipped.slice(0, 3).join(' ; ')}.</p>}
+            </Alert>
+            <fieldset className="space-y-1">
+              <legend className="text-sm font-medium text-text-secondary">Que faire de l’emploi du temps actuel ?</legend>
+              <label className="flex min-h-9 items-center gap-2 text-sm">
+                <input type="radio" name="schedule-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
+                Le remplacer par celui du fichier
+              </label>
+              <label className="flex min-h-9 items-center gap-2 text-sm">
+                <input type="radio" name="schedule-mode" checked={mode === 'append'} onChange={() => setMode('append')} />
+                Ajouter les créneaux du fichier (sans doublon)
+              </label>
+            </fieldset>
+            <div className="flex gap-2">
+              <Button onClick={() => void importSchedule()} disabled={busy || schedule.parsed.slots.length === 0}>Importer l’emploi du temps</Button>
+              <Button variant="ghost" onClick={() => setSchedule(null)}>Annuler</Button>
+            </div>
+          </div>
+        )}
 
         {message && <Alert tone={message.tone}>{message.text}</Alert>}
       </div>

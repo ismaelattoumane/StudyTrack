@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Button, Card, ConfirmDialog, EmptyState, Input, Select } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
+import { classSummary, compareToClass, formatDiff } from '../../services/classComparison'
 import { normalizeScore, subjectAverage, validEvaluations } from '../../services/calculations'
 import type { Chapter, Evaluation, Subject } from '../../types'
 import { EVALUATION_TYPE_LABELS, optionsOf } from '../../utils/labels'
@@ -50,6 +51,7 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
   const countedTotal = validEvaluations(evaluations).length
   const avgAll = subjectAverage(evaluations)
   const avgFiltered = subjectAverage(filtered)
+  const vsClass = classSummary(evaluations)
 
   async function confirmDelete() {
     if (!toDelete) return
@@ -70,6 +72,13 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
         </p>
         <Button onClick={() => setForm('new')}>Ajouter une évaluation</Button>
       </div>
+
+      {vsClass && (
+        <p className={`rounded-xl border px-4 py-3 text-base font-semibold ${vsClass.level === 'above' ? 'border-success text-success' : vsClass.level === 'below' ? 'border-warning text-warning' : 'border-border'}`}>
+          📊 {vsClass.level === 'near' ? 'Tu es dans la moyenne de la classe' : vsClass.level === 'above' ? `Tu es au-dessus de la classe (${formatDiff(vsClass.diff)} pt)` : `Tu es sous la moyenne de la classe (${formatDiff(vsClass.diff)} pt)`}
+          <span className="ml-2 text-sm font-normal text-text-secondary">sur {plural(vsClass.count, 'note', 'notes')}</span>
+        </p>
+      )}
 
       {actionError && <Alert tone="error">{actionError}</Alert>}
 
@@ -112,6 +121,7 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
                   <th scope="col" className="px-4 py-3">Chapitre</th>
                   <th scope="col" className="px-4 py-3">Note</th>
                   <th scope="col" className="px-4 py-3">Sur 20</th>
+                  <th scope="col" className="px-4 py-3">Classe</th>
                   <th scope="col" className="px-4 py-3">Coef.</th>
                   <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -130,6 +140,24 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
                       <td className="px-4 py-3">{e.chapterId ? (chapterTitle.get(e.chapterId) ?? '—') : '—'}</td>
                       <td className="px-4 py-3 whitespace-nowrap">{e.score === null ? <span className="text-text-secondary">Non notée</span> : `${formatNumber(e.score)} / ${formatNumber(e.maxScore)}`}</td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatNote(n)}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {e.classAverage == null ? (
+                          <span className="text-text-secondary">—</span>
+                        ) : (
+                          <>
+                            {formatNumber(e.classAverage)}
+                            {(() => {
+                              const c = compareToClass(e)
+                              return c ? (
+                                <span className={`ml-2 font-bold ${c.level === 'above' ? 'text-success' : c.level === 'below' ? 'text-warning' : 'text-text-secondary'}`}>
+                                  {formatDiff(c.diff)}{c.extreme === 'best' ? ' 🏆' : ''}
+                                </span>
+                              ) : null
+                            })()}
+                            {e.classMin != null && e.classMax != null && <div className="text-xs text-text-secondary">{formatNumber(e.classMin)} – {formatNumber(e.classMax)}</div>}
+                          </>
+                        )}
+                      </td>
                       <td className="px-4 py-3">{formatNumber(e.coefficient)}</td>
                       <td className="px-4 py-3">
                         <div className="flex gap-2">

@@ -1,3 +1,4 @@
+import { validateClassStats } from '../../services/classComparison'
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Input, Modal, Select, Textarea } from '../../components/ui'
 import { storage } from '../../services/storageFactory'
@@ -28,6 +29,9 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
   const [date, setDate] = useState(evaluation?.date ?? todayDate())
   const [chapterId, setChapterId] = useState(evaluation?.chapterId ?? '')
   const [comment, setComment] = useState(evaluation?.comment ?? '')
+  const [classAvg, setClassAvg] = useState(evaluation?.classAverage != null ? String(evaluation.classAverage) : '')
+  const [classMaxV, setClassMaxV] = useState(evaluation?.classMax != null ? String(evaluation.classMax) : '')
+  const [classMinV, setClassMinV] = useState(evaluation?.classMin != null ? String(evaluation.classMin) : '')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -54,9 +58,17 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
       date,
       chapterId: chapterId === '' ? null : chapterId,
       comment: emptyToNull(comment),
+      classAverage: parseNumber(classAvg),
+      classMax: parseNumber(classMaxV),
+      classMin: parseNumber(classMinV),
     })
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error))
+      return
+    }
+    const statsProblem = validateClassStats({ classAverage: parsed.data.classAverage ?? null, classMax: parsed.data.classMax ?? null, classMin: parsed.data.classMin ?? null }, parsed.data.maxScore)
+    if (statsProblem) {
+      setErrors({ classAverage: statsProblem })
       return
     }
     setErrors({})
@@ -88,6 +100,14 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
           options={[{ value: '', label: 'Aucun chapitre' }, ...chapters.map((c) => ({ value: c.id, label: c.title }))]}
           error={errors.chapterId}
         />
+        <details className="rounded-xl border border-border p-3" open={classAvg !== '' || classMaxV !== '' || classMinV !== ''}>
+          <summary className="cursor-pointer font-semibold">📊 Stats de la classe (facultatif)</summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <Input label="Moyenne classe" inputMode="decimal" value={classAvg} onChange={(e) => setClassAvg(e.target.value)} error={errors.classAverage} />
+            <Input label="Meilleure note" inputMode="decimal" value={classMaxV} onChange={(e) => setClassMaxV(e.target.value)} error={errors.classMax} />
+            <Input label="Moins bonne note" inputMode="decimal" value={classMinV} onChange={(e) => setClassMinV(e.target.value)} error={errors.classMin} />
+          </div>
+        </details>
         <Textarea label="Commentaire" value={comment} onChange={(e) => setComment(e.target.value)} />
         {submitError && <Alert tone="error">{submitError}</Alert>}
         <div className="flex justify-end gap-2">

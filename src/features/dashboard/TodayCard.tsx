@@ -5,6 +5,8 @@ import { useAppData } from '../../hooks/useAppData'
 import { daysBetween } from '../../services/calculations'
 import { formatDay } from '../../utils/format'
 import { computeStreak, examsSoon } from '../../services/streak'
+import { parseTime } from '../../services/planner'
+import { startFocus } from '../../services/focus'
 import { notificationsSupported } from '../../hooks/useReminders'
 import { currentMoment } from '../planning/planningActions'
 
@@ -56,6 +58,27 @@ export function TodayCard() {
               <span className="font-semibold">{i.start}</span>
               {s && <SubjectChip name={s.name} color={s.color} />}
               <span>{i.recap ? 'Synthèse' : (i.chapterId ? chapterTitle.get(i.chapterId) : null) ?? 'Révision'}</span>
+              {s && ex && (
+                <button
+                  type="button"
+                  className="gradient-fun pop min-h-11 rounded-xl px-4 text-sm font-bold text-bg focus:outline-none focus:ring-2 focus:ring-accent"
+                  onClick={() => {
+                    const a = parseTime(i.start)
+                    const b = parseTime(i.end)
+                    startFocus({
+                      itemId: i.id,
+                      subjectId: s.id,
+                      chapterId: i.chapterId,
+                      label: `${s.name} · ${i.recap ? 'Synthèse' : (i.chapterId ? chapterTitle.get(i.chapterId) : null) ?? 'Révision'}`,
+                      color: s.color,
+                      startedAt: Date.now(),
+                      plannedMinutes: a !== null && b !== null && b > a ? b - a : 30,
+                    })
+                  }}
+                >
+                  ▶️ Commencer
+                </button>
+              )}
             </li>
           )
         })}
