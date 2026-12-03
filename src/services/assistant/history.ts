@@ -20,7 +20,6 @@ export interface Message {
   rejected: number
 }
 
-const KEY = 'studytrack.chat'
 const MAX_MESSAGES = 40
 const STATUSES: ActionStatus[] = ['pending', 'done', 'cancelled', 'undone', 'error', 'expired']
 

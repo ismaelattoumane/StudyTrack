@@ -80,7 +80,10 @@ export function computeMetrics(data: AppData, today: string): Record<MetricKey, 
   const doneDates = [...data.revisionSessions.map((r) => r.date), ...data.planner.planItems.filter((i) => i.status === 'done').map((i) => i.date)]
   const plansDone = data.planner.planItems.filter((i) => i.status === 'done').length
   const chaptersMastered = data.chapters.filter((c) => c.status === 'mastered').length
-  const bestScore = graded.reduce((m, e) => Math.max(m, normalizeScore(e.score ?? 0, e.maxScore)), 0)
+  const bestScore = graded.reduce((m, e) => {
+    const n = normalizeScore(e.score ?? 0, e.maxScore)
+    return n === null ? m : Math.max(m, n)
+  }, 0)
   const aboveClass = graded.filter((e) => compareToClass(e)?.level === 'above').length
   const metrics = {
     streak: computeStreak(doneDates, today).best,
