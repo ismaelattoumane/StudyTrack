@@ -39,7 +39,7 @@ export function Sidebar() {
     <>
       <button
         type="button"
-        className="md:hidden fixed top-3 left-3 z-50 bg-interactive text-text px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-accent"
+        className="md:hidden fixed top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 z-50 bg-interactive text-text px-3 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-accent"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
         aria-expanded={open}
@@ -50,7 +50,7 @@ export function Sidebar() {
       {open && <div className="md:hidden fixed inset-0 z-30 bg-black/60" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 transition-transform md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 pt-[calc(env(safe-area-inset-top)+1rem)] transition-transform md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

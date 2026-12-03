@@ -26,7 +26,7 @@ export function QuickAdd() {
         type="button"
         onClick={() => setStep({ kind: 'menu' })}
         aria-label="Ajouter"
-        className="fixed bottom-20 right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full gradient-fun pop text-4xl font-bold text-bg shadow-xl focus:outline-none focus:ring-2 focus:ring-text md:bottom-8 md:right-8"
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full gradient-fun pop text-4xl font-bold text-bg shadow-xl focus:outline-none focus:ring-2 focus:ring-text md:bottom-8 md:right-8"
       >
         +
       </button>

@@ -22,7 +22,7 @@ export function AppLayout() {
         Aller au contenu
       </a>
       <Sidebar />
-      <main id="main" className="min-w-0 flex-1 p-4 pt-16 pb-24 md:ml-64 md:p-8 md:pb-8">
+      <main id="main" className="min-w-0 flex-1 p-4 pt-[calc(env(safe-area-inset-top)+4rem)] pb-32 md:ml-64 md:p-8 md:pb-8">
         {error && data && <Alert tone="error" className="mb-4">{error}</Alert>}
         <Outlet />
       </main>
