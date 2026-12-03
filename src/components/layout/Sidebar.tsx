@@ -1,5 +1,6 @@
 import { readableTextColor } from '../../utils/colors'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { MENU_EVENT } from '../../hooks/useTouchGestures'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAppData } from '../../hooks/useAppData'
 
@@ -27,6 +28,15 @@ export function Sidebar() {
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const { data } = useAppData()
+  useEffect(() => {
+    const onMenu = (e: Event) => setOpen((e as CustomEvent<{ open: boolean }>).detail.open)
+    window.addEventListener(MENU_EVENT, onMenu)
+    return () => window.removeEventListener(MENU_EVENT, onMenu)
+  }, [])
+  // le hook de gestes doit connaître l'état réel (bouton ☰, clic sur le fond...)
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(MENU_EVENT, { detail: { open } }))
+  }, [open])
   const subjects = data?.subjects.filter((s) => !s.isArchived) ?? []
 
   function onSearch(e: FormEvent) {
@@ -50,7 +60,7 @@ export function Sidebar() {
       {open && <div className="md:hidden fixed inset-0 z-30 bg-black/60" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 pt-[calc(env(safe-area-inset-top)+1rem)] transition-transform md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 pt-[calc(env(safe-area-inset-top)+1rem)] transition-[transform,visibility] md:translate-x-0 ${
           open ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
         }`}
       >
