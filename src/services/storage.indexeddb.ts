@@ -197,6 +197,7 @@ export class IndexedDBStorage implements StorageRepository {
       classAverage: data.classAverage ?? null,
       classMax: data.classMax ?? null,
       classMin: data.classMin ?? null,
+      optional: data.optional ?? false,
       createdAt: t,
       updatedAt: t,
     }
@@ -221,6 +222,7 @@ export class IndexedDBStorage implements StorageRepository {
       ...(data.classAverage !== undefined ? { classAverage: data.classAverage ?? null } : {}),
       ...(data.classMax !== undefined ? { classMax: data.classMax ?? null } : {}),
       ...(data.classMin !== undefined ? { classMin: data.classMin ?? null } : {}),
+      ...(data.optional !== undefined ? { optional: data.optional } : {}),
       updatedAt: now(),
     }
     const s = await db.get('subjects', u.subjectId)

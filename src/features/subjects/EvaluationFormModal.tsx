@@ -29,6 +29,7 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
   const [date, setDate] = useState(evaluation?.date ?? todayDate())
   const [chapterId, setChapterId] = useState(evaluation?.chapterId ?? '')
   const [comment, setComment] = useState(evaluation?.comment ?? '')
+  const [optional, setOptional] = useState(evaluation?.optional ?? false)
   const [classAvg, setClassAvg] = useState(evaluation?.classAverage != null ? String(evaluation.classAverage) : '')
   const [classMaxV, setClassMaxV] = useState(evaluation?.classMax != null ? String(evaluation.classMax) : '')
   const [classMinV, setClassMinV] = useState(evaluation?.classMin != null ? String(evaluation.classMin) : '')
@@ -61,6 +62,7 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
       classAverage: parseNumber(classAvg),
       classMax: parseNumber(classMaxV),
       classMin: parseNumber(classMinV),
+      optional,
     })
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error))
@@ -100,6 +102,13 @@ export function EvaluationFormModal({ subject, chapters, evaluation, onClose }: 
           options={[{ value: '', label: 'Aucun chapitre' }, ...chapters.map((c) => ({ value: c.id, label: c.title }))]}
           error={errors.chapterId}
         />
+        <label className="flex min-h-11 items-start gap-3 rounded-xl border border-border p-3">
+          <input type="checkbox" checked={optional} onChange={(e) => setOptional(e.target.checked)} className="mt-1 h-5 w-5" />
+          <span>
+            <span className="font-semibold">⭐ Optionnelle (bonus)</span>
+            <span className="block text-xs text-text-secondary">Compte seulement si elle fait monter la moyenne de la matière.</span>
+          </span>
+        </label>
         <details className="rounded-xl border border-border p-3" open={classAvg !== '' || classMaxV !== '' || classMinV !== ''}>
           <summary className="cursor-pointer font-semibold">📊 Stats de la classe (facultatif)</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-3">

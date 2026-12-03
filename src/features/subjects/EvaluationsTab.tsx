@@ -3,7 +3,7 @@ import { Alert, Button, Card, ConfirmDialog, EmptyState, Input, Select } from '.
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
 import { classSummary, compareToClass, formatDiff } from '../../services/classComparison'
-import { normalizeScore, subjectAverage, validEvaluations } from '../../services/calculations'
+import { countedEvaluations, normalizeScore, subjectAverage, validEvaluations } from '../../services/calculations'
 import type { Chapter, Evaluation, Subject } from '../../types'
 import { EVALUATION_TYPE_LABELS, optionsOf } from '../../utils/labels'
 import { formatDate, formatNote, formatNumber, plural } from '../../utils/format'
@@ -48,7 +48,8 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
     })
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
 
-  const countedTotal = validEvaluations(evaluations).length
+  const countedIds = new Set(countedEvaluations(evaluations).map((e) => e.id))
+  const countedTotal = countedIds.size
   const avgAll = subjectAverage(evaluations)
   const avgFiltered = subjectAverage(filtered)
   const vsClass = classSummary(evaluations)
@@ -133,6 +134,11 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
                     <tr key={e.id} className="border-t border-border align-top">
                       <td className="px-4 py-3">
                         <div className="font-medium">{e.title}</div>
+                        {e.optional && validEvaluations([e]).length > 0 && (
+                          <div className={`text-xs font-semibold ${countedIds.has(e.id) ? 'text-success' : 'text-warning'}`}>
+                            ⭐ Optionnelle · {countedIds.has(e.id) ? 'compte (fait monter la moyenne)' : 'ne compte pas (ne fait pas monter la moyenne)'}
+                          </div>
+                        )}
                         {e.comment && <div className="text-xs text-text-secondary">{e.comment}</div>}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">{formatDate(e.date)}</td>
