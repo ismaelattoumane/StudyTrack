@@ -2,8 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import "./styles/check.css";
-import "./js/check.js";
 
 // Application installable et utilisable hors ligne (en production uniquement)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
