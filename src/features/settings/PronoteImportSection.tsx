@@ -75,7 +75,7 @@ export function PronoteImportSection() {
 
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const input = e.target
-    const files = Array.from(input.files ?? [])
+    const files = Array.from<File>(input.files ?? [])
     input.value = ''
     void handleFiles(files)
   }
@@ -83,7 +83,7 @@ export function PronoteImportSection() {
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault()
     setDragging(false)
-    void handleFiles(Array.from(e.dataTransfer.files))
+    void handleFiles(Array.from<File>(e.dataTransfer.files))
   }
 
   async function importSchedule() {

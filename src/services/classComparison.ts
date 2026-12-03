@@ -19,7 +19,10 @@ const num = (v: number | null | undefined): v is number => typeof v === 'number'
 /** Compare une évaluation à la classe. null si la note ou la moyenne de classe manque. */
 export function compareToClass(e: Pick<Evaluation, 'score' | 'maxScore' | 'classAverage' | 'classMax' | 'classMin'>): ClassComparison | null {
   if (!num(e.score) || !num(e.classAverage) || !(e.maxScore > 0)) return null
-  const diff = roundTo(normalizeScore(e.score, e.maxScore) - normalizeScore(e.classAverage, e.maxScore), 100)
+  const mine = normalizeScore(e.score, e.maxScore)
+  const theirs = normalizeScore(e.classAverage, e.maxScore)
+  if (mine === null || theirs === null) return null
+  const diff = roundTo(mine - theirs, 100)
   const level: ClassLevel = Math.abs(diff) < NEAR_THRESHOLD ? 'near' : diff > 0 ? 'above' : 'below'
   let extreme: ClassComparison['extreme'] = null
   const lo = num(e.classMin) ? e.classMin : null

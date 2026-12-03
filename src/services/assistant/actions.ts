@@ -140,5 +140,7 @@ export function resolveAction(action: AssistantAction, refs: Refs, data: AppData
       if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Évaluation invalide')
       return { ok: true, resolved: { kind: 'add_exam', exam: parsed.data, label: `📌 Ajouter l’éval « ${action.title} » en ${subjectName(subjectId)} le ${formatDay(action.date)}` } }
     }
+    default:
+      return fail('Action inconnue')
   }
 }
