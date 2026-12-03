@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button, Card, EmptyState, LoadingState, ProgressBar, Tabs } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
-import { gapToTarget, progressPercent, subjectAverage } from '../../services/calculations'
+import { gapToTarget, progressPercent, requiredScore, subjectAverage } from '../../services/calculations'
 import { CATEGORY_LABELS } from '../../utils/labels'
 import { formatNote } from '../../utils/format'
 import { readableTextColor } from '../../utils/colors'
@@ -51,6 +51,25 @@ export function SubjectPage() {
 
   return (
     <div className="space-y-6">
+      {subject.targetAverage !== null && avg !== null && gap !== null && gap > 0 && (
+        <Card accent={subject.color}>
+          <h2 className="font-bold">🎯 Pour atteindre {formatNote(subject.targetAverage)}</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {[1, 2, 3].map((k) => {
+              const r = requiredScore(evaluations, subject.targetAverage as number, (subject.defaultCoefficient ?? 1) * k)
+              return (
+                <li key={k} className="flex justify-between gap-3">
+                  <span className="text-text-secondary">{k === 1 ? 'Au prochain devoir' : `Moyenne sur les ${k} prochains`}</span>
+                  <strong className={r.status === 'impossible' ? 'text-error' : r.status === 'possible' ? '' : 'text-success'}>
+                    {r.status === 'possible' && r.score !== null ? `${formatNote(r.score)} / 20` : r.status === 'impossible' ? 'hors de portée' : '✅'}
+                  </strong>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
+
       <div>
         <Link to="/subjects" className="text-sm text-text-secondary hover:text-text">← Toutes les matières</Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
