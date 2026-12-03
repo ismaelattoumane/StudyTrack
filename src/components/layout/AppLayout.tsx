@@ -8,11 +8,13 @@ import { Alert } from '../ui'
 import { useAppData } from '../../hooks/useAppData'
 import { useAutoSync } from '../../hooks/useSync'
 import { useReminders } from '../../hooks/useReminders'
+import { useTouchGestures } from '../../hooks/useTouchGestures'
 
 export function AppLayout() {
   const { data, error } = useAppData()
   useAutoSync()
   useReminders()
+  useTouchGestures()
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

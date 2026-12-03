@@ -1,0 +1,52 @@
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+
+/** Petite vibration (ignorée si l'appareil ne la gère pas, ex. iPhone). */
+export function haptic(ms = 12): void {
+  try {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms)
+  } catch {
+    /* non supporté */
+  }
+}
+
+const EDGE = 28 // zone de départ du geste, en px depuis le bord gauche
+const MIN_DX = 70
+const MAX_DY = 60
+
+/** Vibration au toucher des boutons/liens + glisser depuis le bord gauche = retour arrière. */
+export function useTouchGestures(): void {
+  const navigate = useNavigate()
+  useEffect(() => {
+    let start: { x: number; y: number } | null = null
+
+    const onClick = (e: MouseEvent) => {
+      const el = e.target instanceof Element ? e.target.closest('button, a, [role="button"], summary') : null
+      if (el && !(el as HTMLButtonElement).disabled) haptic()
+    }
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0]
+      start = t && t.clientX <= EDGE ? { x: t.clientX, y: t.clientY } : null
+    }
+    const onEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      if (!start || !t) return
+      const dx = t.clientX - start.x
+      const dy = Math.abs(t.clientY - start.y)
+      start = null
+      if (dx >= MIN_DX && dy <= MAX_DY) {
+        haptic(8)
+        navigate(-1)
+      }
+    }
+
+    document.addEventListener('click', onClick)
+    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchend', onEnd, { passive: true })
+    return () => {
+      document.removeEventListener('click', onClick)
+      document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchend', onEnd)
+    }
+  }, [navigate])
+}

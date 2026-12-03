@@ -30,6 +30,8 @@
 
 html {
   color-scheme: dark;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 body {
