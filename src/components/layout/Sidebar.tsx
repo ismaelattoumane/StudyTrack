@@ -51,7 +51,7 @@ export function Sidebar() {
       <aside
         id="sidebar"
         className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-surface border-r border-border p-4 pt-[calc(env(safe-area-inset-top)+1rem)] transition-transform md:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
+          open ? 'translate-x-0' : 'invisible -translate-x-full md:visible'
         }`}
       >
         <p className="text-xl font-semibold text-text mb-4 pl-10 md:pl-0">StudyTrack</p>
