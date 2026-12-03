@@ -30,6 +30,8 @@ export interface Evaluation {
   classAverage?: number | null
   classMax?: number | null
   classMin?: number | null
+  /** Évaluation « bonus » : ne compte dans la moyenne que si elle la fait monter. */
+  optional?: boolean
   createdAt: string
   updatedAt: string
 }

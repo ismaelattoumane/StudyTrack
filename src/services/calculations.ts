@@ -46,10 +46,40 @@ export function normalizeScore(score: number, maxScore: number): number | null {
   return (score / maxScore) * 20
 }
 
+/**
+ * Évaluations qui comptent réellement : toutes les valides, sauf les « optionnelles » qui ne font pas monter la moyenne.
+ * Les optionnelles sont ajoutées de la meilleure à la moins bonne ; chacune n'est gardée que si sa note (sur 20)
+ * est strictement supérieure à la moyenne du moment (celle des évaluations normales + optionnelles déjà gardées).
+ * S'il n'y a aucune évaluation normale, la meilleure optionnelle compte (rien à comparer).
+ */
+export function countedEvaluations(evals: Evaluation[]): Evaluation[] {
+  const valid = validEvaluations(evals)
+  const normal = valid.filter((e) => !e.optional)
+  const optional = valid
+    .filter((e) => e.optional)
+    .sort((a, b) => (b.score as number) / b.maxScore - (a.score as number) / a.maxScore)
+  const kept = [...normal]
+  let sumW = 0
+  let sumC = 0
+  for (const e of normal) {
+    sumW += ((e.score as number) / e.maxScore) * 20 * e.coefficient
+    sumC += e.coefficient
+  }
+  for (const e of optional) {
+    const n = ((e.score as number) / e.maxScore) * 20
+    if (sumC === 0 || n > sumW / sumC + EPSILON) {
+      kept.push(e)
+      sumW += n * e.coefficient
+      sumC += e.coefficient
+    }
+  }
+  return kept
+}
+
 export function weightedTotals(evals: Evaluation[]): { sumWeighted: number; sumCoeff: number } {
   let sumWeighted = 0
   let sumCoeff = 0
-  for (const e of validEvaluations(evals)) {
+  for (const e of countedEvaluations(evals)) {
     sumWeighted += ((e.score as number) / e.maxScore) * 20 * e.coefficient
     sumCoeff += e.coefficient
   }
