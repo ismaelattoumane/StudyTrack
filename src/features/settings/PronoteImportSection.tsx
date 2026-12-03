@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { Alert, Button, Card } from '../../components/ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
@@ -8,6 +8,7 @@ import { plural } from '../../utils/format'
 import { resolveSettings } from '../../utils/settings'
 import { WEEKDAY_LABELS } from '../../utils/labels'
 import { EvaluationsImportModal } from './EvaluationsImportModal'
+import { hasIncoming, subscribeIncoming, takeIncoming, type IncomingFile } from '../../services/importInbox'
 import { importEvaluations, summarizeEvaluationImport } from './importActions'
 
 /** Année de début de l'année scolaire : celle des réglages, sinon déduite de la date du jour (à partir d'août). */
@@ -26,6 +27,21 @@ export function PronoteImportSection() {
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
+
+  // fichiers envoyés par l'extension : traités dès qu'ils arrivent (ou à l'ouverture de la page, une fois les données chargées)
+  const ready = data !== null
+  const handlerRef = useRef<(items: IncomingFile[]) => Promise<void>>(async () => {})
+  useEffect(() => {
+    handlerRef.current = handleTexts
+  })
+  useEffect(() => {
+    if (!ready) return
+    const take = () => {
+      if (hasIncoming()) void Promise.resolve().then(() => handlerRef.current(takeIncoming()))
+    }
+    take()
+    return subscribeIncoming(take)
+  }, [ready])
 
   if (!data) return null
   const settings = resolveSettings(data.settings)
@@ -51,13 +67,20 @@ export function PronoteImportSection() {
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
+    const items: IncomingFile[] = []
+    for (const f of files) items.push({ name: f.name, text: await f.text() })
+    await handleTexts(items)
+  }
+
+  async function handleTexts(items: IncomingFile[]) {
+    if (items.length === 0) return
     setMessage(null)
     setBusy(true)
     const done: string[] = []
     const problems: string[] = []
-    for (const f of files) {
+    for (const f of items) {
       try {
-        const text = await f.text()
+        const text = f.text
         const kind = detectCsvKind(text)
         if (kind === 'schedule') setSchedule({ parsed: parseScheduleCsv(text), name: f.name })
         else if (kind === 'evaluations') {
@@ -105,7 +128,7 @@ export function PronoteImportSection() {
     <Card>
       <h2 className="font-medium">Importer depuis Pronote</h2>
       <p className="mt-1 text-sm text-text-secondary">
-        Importez les fichiers CSV de votre extension : l’emploi du temps et les évaluations. Vous pouvez réimporter un fichier mis à jour sans créer de doublons.
+        Le plus simple : dans l’extension Pronote, clique « Envoyer vers StudyTrack ». Sinon, importez ici les fichiers CSV (emploi du temps, évaluations). Réimporter ne crée pas de doublons.
       </p>
 
       <div className="mt-4 space-y-6">
