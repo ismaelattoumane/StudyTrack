@@ -19,6 +19,7 @@ import {
   subjectAverages,
 } from '../../services/calculations'
 import { TodayCard } from './TodayCard'
+import { AlertsCard } from './AlertsCard'
 import { BadgesCard } from './BadgesCard'
 import { classSummary, formatDiff } from '../../services/classComparison'
 import { mergeSeries } from '../../utils/chartData'
@@ -103,6 +104,7 @@ export function DashboardPage() {
       </div>
 
       <TodayCard />
+      <AlertsCard />
 
       <BadgesCard />
 

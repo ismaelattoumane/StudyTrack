@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useAppData } from './useAppData'
-import { examsSoon } from '../services/streak'
+import { computeAlerts } from '../services/alerts'
 import { currentMoment } from '../features/planning/planningActions'
 
 const KEY = 'studytrack.reminded'
@@ -19,7 +19,7 @@ export function notificationsSupported(): boolean {
 }
 
 /**
- * Rappels dans le navigateur : un par jour et par évaluation (aujourd'hui ou demain),
+ * Rappels dans le navigateur : évaluation aujourd'hui/demain (une fois par jour) et note en baisse (une fois),
  * affichés quand l'application est ouverte ou revient au premier plan. Aucun serveur n'est utilisé.
  */
 export function useReminders() {
@@ -29,15 +29,15 @@ export function useReminders() {
     const check = () => {
       if (Notification.permission !== 'granted') return
       const { date } = currentMoment()
-      const seen = readSeen().filter((k) => k.startsWith(date))
-      const subject = new Map(data.subjects.map((s) => [s.id, s.name]))
-      for (const e of examsSoon(data.planner.exams, date, 1)) {
-        const k = `${date}|${e.id}`
+      const seen = readSeen().filter((k) => k.startsWith(date) || k.startsWith('drop|')).slice(-200)
+      // contrôles proches (aujourd'hui / demain) et notes en baisse : une notification par alerte
+      for (const a of computeAlerts(data.subjects, data.evaluations, data.planner.exams, date)) {
+        if (a.kind === 'target' || (a.kind === 'exam' && !/(aujourd’hui|demain)$/.test(a.message))) continue
+        const k = a.kind === 'drop' ? a.id : `${date}|${a.id}` // une baisse n'est annoncée qu'une fois
         if (seen.includes(k)) continue
         seen.push(k)
-        const when = e.inDays === 0 ? 'aujourd’hui' : 'demain'
         try {
-          new Notification(`📌 ${e.title} ${when}`, { body: subject.get(e.subjectId) ?? '' })
+          new Notification(a.kind === 'drop' ? '📉 Note en baisse' : '📌 Évaluation proche', { body: a.message })
         } catch {
           /* notification refusée par le navigateur : on ignore */
         }
