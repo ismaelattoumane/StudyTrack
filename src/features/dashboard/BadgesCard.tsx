@@ -14,7 +14,7 @@ export function BadgesCard() {
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">🏆 Niveau {r.level.level}</h2>
+        <h2 className="text-xl font-bold">Niveau {r.level.level}</h2>
         <Link to="/badges" className="text-sm font-semibold text-accent underline">{r.earnedCount} / {r.badges.length} badges</Link>
       </div>
       <div className="mt-3">
