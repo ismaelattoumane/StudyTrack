@@ -164,10 +164,45 @@ export const planItemSchema = z.object({
   recap: z.boolean(),
 })
 
+const dayString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+const storedCardSchema = z.object({ q: z.string().min(1).max(600), a: z.string().min(1).max(600), box: z.number().int().min(1).max(5).optional(), due: dayString.optional() })
+export const studyDataSchema = z.object({
+  mistakes: z.array(
+    z.object({
+      id: z.string().min(1),
+      subjectId: z.string().min(1),
+      chapterId: z.string().nullable(),
+      evaluationId: z.string().nullable(),
+      what: z.string().min(1).max(600),
+      cause: z.enum(['course', 'careless', 'method', 'time', 'understanding']),
+      fix: z.string().max(1200),
+      status: z.enum(['open', 'fixed']),
+      createdAt: dayString,
+      reviewedAt: dayString.nullable(),
+      box: z.number().int().min(1).max(5),
+      due: dayString,
+    })
+  ),
+  mocks: z.array(
+    z.object({
+      id: z.string().min(1),
+      subjectId: z.string().min(1),
+      title: z.string().min(1).max(200),
+      date: dayString,
+      durationMin: z.number().int().min(1).max(600),
+      score: z.number().min(0).nullable(),
+      max: z.number().positive(),
+      note: z.string().max(1200).nullable(),
+    })
+  ),
+  decks: z.record(z.string(), z.object({ cards: z.array(storedCardSchema).max(60), updatedAt: z.string() })),
+})
+
 export const plannerDataSchema = z.object({
   bac: bacProfileSchema,
   schedule: z.array(scheduleSlotSchema),
   prefs: plannerPrefsSchema,
   exams: z.array(upcomingExamSchema),
   planItems: z.array(planItemSchema),
+  study: studyDataSchema.optional(),
 })

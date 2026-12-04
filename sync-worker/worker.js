@@ -10,6 +10,7 @@
  * GET  /push  -> { publicKey } : clé VAPID à donner au navigateur pour s'abonner aux notifications
  * PUT  /push  -> enregistre { subscription, reminders:[{ id, at (ISO UTC), title, body }] } ; DELETE /push -> désabonne
  *               Un déclencheur toutes les 5 minutes envoie les rappels arrivés à échéance (notifications appli fermée).
+ * POST /vision -> { image: data URL } : transcrit une photo de cours (même quota que /chat)
  * POST /chat  -> assistant IA (Workers AI, offre gratuite). Corps : { messages: [{ role, content }] }.
  *               Réservé aux jetons ayant déjà synchronisé (donc connus du serveur) ; 60 questions par jour.
  */
@@ -20,6 +21,13 @@ const CHAT_MODEL_DEFAULT = '@cf/google/gemma-4-26b-a4b-it'
 const CHAT_DAILY_LIMIT = 60
 const CHAT_MAX_BYTES = 40 * 1024
 const CHAT_ROLES = ['system', 'user', 'assistant']
+const VISION_MAX_BYTES = 2 * 1024 * 1024
+const VISION_PROMPT = 'Transcris fidèlement tout le texte de cette page de cours (en français). Garde les titres, les listes et écris les formules en texte simple. Réponds uniquement par la transcription, sans commentaire.'
+
+/** Vrai pour une image en data URL (JPEG, PNG ou WebP) d'une taille raisonnable. */
+export function isImageDataUrl(v) {
+  return typeof v === 'string' && v.length <= VISION_MAX_BYTES && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)
+}
 
 const MAX_BYTES = 6 * 1024 * 1024
 const TOKEN_RE = /^[0-9a-f]{64}$/
@@ -130,7 +138,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
 
     const url = new URL(request.url)
-    if (url.pathname !== '/data' && url.pathname !== '/chat' && url.pathname !== '/push') return json({ error: 'Not found' }, 404, cors)
+    if (url.pathname !== '/data' && url.pathname !== '/chat' && url.pathname !== '/push' && url.pathname !== '/vision') return json({ error: 'Not found' }, 404, cors)
 
     const auth = request.headers.get('Authorization') || ''
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
@@ -175,6 +183,41 @@ export default {
         return json({ reply, remaining: CHAT_DAILY_LIMIT - used - 1 }, 200, cors)
       } catch (e) {
         return json({ error: 'L’IA est indisponible (quota gratuit du jour atteint ?)' }, 502, cors)
+      }
+    }
+
+    if (url.pathname === '/vision') {
+      if (request.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405, cors)
+      if (!env.AI) return json({ error: 'L’IA n’est pas activée sur ce serveur (voir sync-worker/README.md)' }, 501, cors)
+      if ((await env.DATA.get(key)) === null) return json({ error: 'Activez d’abord la synchronisation depuis Paramètres' }, 403, cors)
+      const text = await request.text()
+      if (text.length > VISION_MAX_BYTES + 1024) return json({ error: 'Photo trop lourde' }, 413, cors)
+      let body
+      try {
+        body = JSON.parse(text)
+      } catch {
+        return json({ error: 'JSON invalide' }, 400, cors)
+      }
+      if (!body || !isImageDataUrl(body.image)) return json({ error: 'Image invalide (JPEG, PNG ou WebP)' }, 400, cors)
+
+      const day = new Date().toISOString().slice(0, 10)
+      const counterKey = `chat:${key}:${day}`
+      const used = Number((await env.DATA.get(counterKey)) || 0)
+      if (used >= CHAT_DAILY_LIMIT) return json({ error: 'Limite de questions atteinte pour aujourd’hui' }, 429, cors)
+      await env.DATA.put(counterKey, String(used + 1), { expirationTtl: 172800 })
+
+      try {
+        const out = await env.AI.run(env.VISION_MODEL || env.CHAT_MODEL || CHAT_MODEL_DEFAULT, {
+          messages: [{ role: 'user', content: [{ type: 'text', text: VISION_PROMPT }, { type: 'image_url', image_url: { url: body.image } }] }],
+          max_tokens: 1500,
+          temperature: 0.1,
+        })
+        const reply = extractReply(out)
+        if (reply === null) return json({ error: 'L’IA n’a rien lu sur la photo. Essaie une photo plus nette, bien éclairée.' }, 502, cors)
+        return json({ text: reply.trim().slice(0, 8000) }, 200, cors)
+      } catch (e) {
+        console.log('Échec lecture photo', String(e))
+        return json({ error: 'Lecture de la photo impossible avec ce modèle (voir VISION_MODEL dans wrangler.toml) ou quota du jour atteint' }, 502, cors)
       }
     }
 

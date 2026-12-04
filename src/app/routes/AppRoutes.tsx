@@ -13,6 +13,9 @@ import { PlanningPage } from '../../features/planning/PlanningPage'
 import { AssistantPage } from '../../features/assistant/AssistantPage'
 import { BadgesPage } from '../../features/badges/BadgesPage'
 import { SearchPage } from '../../features/search/SearchPage'
+import { MockExamPage } from '../../features/mock/MockExamPage'
+import { CardsPage } from '../../features/cards/CardsPage'
+import { MistakesPage } from '../../features/mistakes/MistakesPage'
 
 function NotFound() {
   return (
@@ -42,6 +45,9 @@ export function AppRoutes() {
         <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/badges" element={<BadgesPage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/mock-exam" element={<MockExamPage />} />
+        <Route path="/cards" element={<CardsPage />} />
+        <Route path="/mistakes" element={<MistakesPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

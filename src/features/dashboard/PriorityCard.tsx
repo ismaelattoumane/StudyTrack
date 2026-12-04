@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom'
 import { useAppData } from '../../hooks/useAppData'
+import { useStudy } from '../../hooks/useStudy'
+import { dueCards } from '../../services/flashcards'
 import { pickPriority } from '../../services/priority'
 import { currentMoment } from '../planning/planningActions'
 
 /** La seule chose à faire en premier, en grand. */
 export function PriorityCard({ average }: { average: string }) {
   const { data } = useAppData()
+  const { study } = useStudy()
   if (!data) return null
   const now = currentMoment()
-  const p = pickPriority({ subjects: data.subjects, evaluations: data.evaluations, chapters: data.chapters, exams: data.planner.exams, planItems: data.planner.planItems }, now.date, now.minutes)
+  const p = pickPriority({ subjects: data.subjects, evaluations: data.evaluations, chapters: data.chapters, exams: data.planner.exams, planItems: data.planner.planItems, dueCards: study ? dueCards(study.decks, now.date).length : 0 }, now.date, now.minutes)
   return (
     <div className="gradient-fun rounded-3xl p-5 text-bg">
       <p className="text-sm font-bold uppercase tracking-wide opacity-80">Ta priorité</p>

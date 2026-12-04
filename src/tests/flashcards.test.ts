@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildFlashcardMessages, parseFlashcards, shuffled } from '../services/flashcards'
+import { answerCard, buildFlashcardMessages, dueCards, mergeCards, parseFlashcards, shuffled } from '../services/flashcards'
 
 describe('parseFlashcards', () => {
   it('lit un tableau JSON propre', () => {
@@ -34,5 +34,28 @@ describe('buildFlashcardMessages / shuffled', () => {
   it('mélange sans perdre d’éléments', () => {
     const s = shuffled([1, 2, 3, 4, 5], () => 0.3)
     expect([...s].sort().join('')).toBe('12345')
+  })
+})
+
+describe('révision espacée des fiches', () => {
+  const deck = { cards: [{ q: 'a', a: '1' }, { q: 'b', a: '2', box: 2, due: '2099-01-01' }], updatedAt: '' }
+  it('dueCards : jamais vue = à revoir, future = non', () => {
+    const r = dueCards({ c1: deck }, '2026-12-04')
+    expect(r.length).toBe(1)
+    expect(r[0]?.index).toBe(0)
+  })
+  it('answerCard : réussite fait avancer la fiche hors de la liste du jour', () => {
+    const d = answerCard(deck, 0, true, '2026-12-04')
+    expect(dueCards({ c1: d }, '2026-12-04').length).toBe(0)
+    expect(d.cards[1]).toBe(deck.cards[1])
+  })
+  it('mergeCards : sans doublon, garde le calendrier existant', () => {
+    const m = mergeCards(deck.cards, [{ q: 'A', a: 'x' }, { q: 'c', a: '3' }])
+    expect(m.length).toBe(3)
+    expect(m[1]?.box).toBe(2)
+  })
+  it('buildFlashcardMessages inclut le texte source', () => {
+    const m = buildFlashcardMessages({ subject: 'Maths', chapter: 'S', description: null, notions: [], count: 5, source: 'Une suite est géométrique' })
+    expect(m[1]?.content).toContain('Une suite est géométrique')
   })
 })

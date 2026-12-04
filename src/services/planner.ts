@@ -1,4 +1,5 @@
 import type { Chapter, MasteryLevel, Notion } from '../types'
+import { cleanStudy } from './study'
 import type { PlanItem, PlannerData, PlannerPrefs, ScheduleSlot, UpcomingExam } from '../types/planner'
 import { emptyBacProfile } from './bac'
 
@@ -404,5 +405,6 @@ export function cleanPlanner(
       notionIds: i.notionIds.filter((n) => ids.notions.has(n)),
     }))
   const subjectMapping = Object.fromEntries(Object.entries(planner.bac.subjectMapping).filter(([id]) => ids.subjects.has(id)))
-  return { ...planner, exams, planItems, bac: { ...planner.bac, subjectMapping } }
+  const study = planner.study ? cleanStudy(planner.study, { subjects: ids.subjects, chapters: ids.chapters }) : undefined
+  return { ...planner, exams, planItems, bac: { ...planner.bac, subjectMapping }, ...(study ? { study } : {}) }
 }

@@ -4,7 +4,7 @@ import { computeAlerts } from './alerts'
 import { prioritySubjects, subjectAverage } from './calculations'
 
 export interface Priority {
-  kind: 'exam' | 'session' | 'drop' | 'review' | 'target' | 'free'
+  kind: 'exam' | 'session' | 'drop' | 'review' | 'cards' | 'target' | 'free'
   emoji: string
   /** Phrase courte, lisible en un coup d'œil. */
   title: string
@@ -19,6 +19,8 @@ interface Input {
   chapters: Chapter[]
   exams: UpcomingExam[]
   planItems: PlanItem[]
+  /** Fiches à revoir aujourd'hui (révision espacée). */
+  dueCards?: number
 }
 
 /** L'unique chose à faire en premier : évaluation imminente, séance du jour, note en baisse, chapitre à revoir, objectif. */
@@ -41,6 +43,9 @@ export function pickPriority(input: Input, today: string, nowMinutes: number): P
 
   const drop = alerts.find((a) => a.kind === 'drop')
   if (drop) return { kind: 'drop', emoji: '📉', title: drop.message, detail: 'Regarde ce qui a coincé', to: `/subjects/${drop.subjectId}` }
+
+  const nCards = input.dueCards ?? 0
+  if (nCards > 0) return { kind: 'cards', emoji: '🃏', title: `${nCards} fiche${nCards > 1 ? 's' : ''} à revoir`, detail: 'Quelques minutes suffisent', to: '/cards' }
 
   const review = input.chapters.find((c) => c.status === 'to_review' && active.some((s) => s.id === c.subjectId))
   if (review) return { kind: 'review', emoji: '🔁', title: `Revoir « ${review.title} »`, detail: name(review.subjectId), to: `/subjects/${review.subjectId}` }
