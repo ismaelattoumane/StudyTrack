@@ -11,6 +11,7 @@ import { useAutoSync } from '../../hooks/useSync'
 import { useReminders } from '../../hooks/useReminders'
 import { useTouchGestures } from '../../hooks/useTouchGestures'
 import { useExtensionImport } from '../../hooks/useExtensionImport'
+import { useAutoPlan } from '../../hooks/useAutoPlan'
 import { usePushSync } from '../../hooks/usePushSync'
 
 export function AppLayout() {
@@ -19,6 +20,7 @@ export function AppLayout() {
   useReminders()
   useTouchGestures()
   useExtensionImport()
+  useAutoPlan()
   usePushSync()
   return (
     <div className="flex min-h-screen bg-bg text-text">

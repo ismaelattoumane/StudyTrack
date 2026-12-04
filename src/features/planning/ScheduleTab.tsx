@@ -76,6 +76,7 @@ function PrefsForm({ prefs }: { prefs: PlannerPrefs }) {
   const [session, setSession] = useState(String(prefs.sessionMinutes))
   const [pause, setPause] = useState(String(prefs.breakMinutes))
   const [maxDay, setMaxDay] = useState(String(prefs.maxMinutesPerDay))
+  const [auto, setAuto] = useState(prefs.autoPlan !== false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -106,6 +107,7 @@ function PrefsForm({ prefs }: { prefs: PlannerPrefs }) {
       sessionMinutes: parseNumber(session),
       breakMinutes: parseNumber(pause),
       maxMinutesPerDay: parseNumber(maxDay),
+      autoPlan: auto,
     })
     if (!parsed.success) Object.assign(found, fieldErrors(parsed.error))
     if (Object.keys(found).length > 0 || !parsed.success) {
@@ -120,6 +122,13 @@ function PrefsForm({ prefs }: { prefs: PlannerPrefs }) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
+      <label className="flex min-h-11 items-start gap-3 rounded-xl border border-border p-3">
+        <input type="checkbox" checked={auto} onChange={(e) => { setSaved(false); setAuto(e.target.checked) }} className="mt-1 h-5 w-5" />
+        <span>
+          <span className="font-semibold">🤖 Planifier mes révisions automatiquement</span>
+          <span className="block text-xs text-text-secondary">Les séances sont placées toutes seules avant chaque évaluation, et replacées si tu en rates une.</span>
+        </span>
+      </label>
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium text-text-secondary mb-1">Quand puis-je réviser ?</legend>
         {[1, 2, 3, 4, 5, 6, 7].map((d) => {

@@ -140,6 +140,7 @@ export const plannerPrefsSchema = z.object({
   sessionMinutes: z.number().int().min(15, 'Au moins 15 minutes').max(180, 'Au plus 180 minutes'),
   breakMinutes: z.number().int().min(0).max(60),
   maxMinutesPerDay: z.number().int().min(15, 'Au moins 15 minutes').max(720),
+  autoPlan: z.boolean().optional(),
 })
 
 export const upcomingExamSchema = z.object({

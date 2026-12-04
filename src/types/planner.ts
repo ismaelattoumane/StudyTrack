@@ -41,6 +41,8 @@ export interface PlannerPrefs {
   sessionMinutes: number
   breakMinutes: number
   maxMinutesPerDay: number
+  /** Planification automatique des révisions (actif tant que ce n'est pas false). */
+  autoPlan?: boolean
 }
 
 export interface UpcomingExam {
