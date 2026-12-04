@@ -11,6 +11,7 @@ import { BackupSection } from './BackupSection'
 import { SyncSection } from './SyncSection'
 import { PronoteImportSection } from './PronoteImportSection'
 import { InstallSection } from './InstallSection'
+import { PushSection } from './PushSection'
 
 const MODE_OPTIONS = [
   { value: 'simple', label: 'Moyenne des matières (même poids pour chacune)' },
@@ -173,6 +174,7 @@ export function SettingsPage() {
       <h1 className="text-2xl font-semibold">Paramètres</h1>
       <PreferencesForm key={version} settings={resolveSettings(data.settings)} subjects={data.subjects.filter((s) => !s.isArchived)} />
       <InstallSection />
+      <PushSection />
       <PronoteImportSection />
       <SyncSection />
       <BackupSection onImported={() => setVersion((v) => v + 1)} />
