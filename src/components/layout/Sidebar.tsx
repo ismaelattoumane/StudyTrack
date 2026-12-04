@@ -14,6 +14,7 @@ const items = [
   { to: '/bac', label: '🎓 Bac' },
   { to: '/revisions', label: '✏️ Révisions' },
   { to: '/mock-exam', label: '⏱️ Examen blanc' },
+  { to: '/mistakes', label: '📓 Erreurs' },
   { to: '/statistics', label: '📈 Stats' },
   { to: '/objectives', label: '🎯 Objectifs' },
   { to: '/settings', label: '⚙️ Réglages' },

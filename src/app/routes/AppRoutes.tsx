@@ -14,6 +14,7 @@ import { AssistantPage } from '../../features/assistant/AssistantPage'
 import { BadgesPage } from '../../features/badges/BadgesPage'
 import { SearchPage } from '../../features/search/SearchPage'
 import { MockExamPage } from '../../features/mock/MockExamPage'
+import { MistakesPage } from '../../features/mistakes/MistakesPage'
 
 function NotFound() {
   return (
@@ -44,6 +45,7 @@ export function AppRoutes() {
         <Route path="/badges" element={<BadgesPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/mock-exam" element={<MockExamPage />} />
+        <Route path="/mistakes" element={<MistakesPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

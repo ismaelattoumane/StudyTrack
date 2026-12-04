@@ -9,6 +9,7 @@ import { EVALUATION_TYPE_LABELS, optionsOf } from '../../utils/labels'
 import { formatDate, formatNote, formatNumber, plural } from '../../utils/format'
 import { parseNumber } from '../../utils/forms'
 import { EvaluationFormModal } from './EvaluationFormModal'
+import { MistakeFormModal } from '../mistakes/MistakeFormModal'
 
 interface Props {
   subject: Subject
@@ -22,6 +23,7 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
   const { run } = useAppData()
   const [form, setForm] = useState<Evaluation | 'new' | null>(null)
   const [toDelete, setToDelete] = useState<Evaluation | null>(null)
+  const [mistakeFor, setMistakeFor] = useState<Evaluation | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [filters, setFilters] = useState(emptyFilters)
 
@@ -176,6 +178,7 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
                           >
                             ⭐
                           </Button>
+                          <Button size="sm" variant="ghost" aria-label={`Noter une erreur de ${e.title}`} onClick={() => setMistakeFor(e)}>📓</Button>
                           <Button size="sm" variant="secondary" onClick={() => setForm(e)} aria-label={`Modifier ${e.title}`}>Modifier</Button>
                           <Button size="sm" variant="danger" onClick={() => setToDelete(e)} aria-label={`Supprimer ${e.title}`}>Supprimer</Button>
                         </div>
@@ -197,6 +200,10 @@ export function EvaluationsTab({ subject, evaluations, chapters }: Props) {
 
       {form !== null && (
         <EvaluationFormModal key={form === 'new' ? 'new' : form.id} subject={subject} chapters={chapters} evaluation={form === 'new' ? null : form} onClose={() => setForm(null)} />
+      )}
+
+      {mistakeFor && (
+        <MistakeFormModal key={mistakeFor.id} subjectId={subject.id} evaluationId={mistakeFor.id} chapterId={mistakeFor.chapterId} hint={`${mistakeFor.title} : `} onClose={() => setMistakeFor(null)} />
       )}
 
       <ConfirmDialog
