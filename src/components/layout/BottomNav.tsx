@@ -10,6 +10,7 @@ const items = [
 
 const more = [
   { to: '/revisions', icon: '✏️', label: 'Révisions' },
+  { to: '/mock-exam', icon: '⏱️', label: 'Blanc' },
   { to: '/bac', icon: '🎓', label: 'Bac' },
   { to: '/statistics', icon: '📈', label: 'Stats' },
   { to: '/badges', icon: '🏆', label: 'Badges' },

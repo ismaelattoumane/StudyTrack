@@ -13,6 +13,7 @@ const items = [
   { to: '/bulletin', label: '📄 Bulletin' },
   { to: '/bac', label: '🎓 Bac' },
   { to: '/revisions', label: '✏️ Révisions' },
+  { to: '/mock-exam', label: '⏱️ Examen blanc' },
   { to: '/statistics', label: '📈 Stats' },
   { to: '/objectives', label: '🎯 Objectifs' },
   { to: '/settings', label: '⚙️ Réglages' },

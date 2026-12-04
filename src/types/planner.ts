@@ -1,4 +1,5 @@
 import type { MasteryLevel } from './index'
+import type { StudyData } from './study'
 
 // ---------- Bac ----------
 
@@ -78,6 +79,8 @@ export interface PlannerData {
   prefs: PlannerPrefs
   exams: UpcomingExam[]
   planItems: PlanItem[]
+  /** Erreurs, examens blancs, fiches (absent dans les anciennes sauvegardes). */
+  study?: StudyData
 }
 
 export type { MasteryLevel }
