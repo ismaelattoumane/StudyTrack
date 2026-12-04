@@ -1,6 +1,6 @@
 import { SubjectTag } from '../../components/SubjectTag'
 import { Link, useNavigate } from 'react-router-dom'
-import { Badge, Card, EmptyState, LoadingState, ProgressBar } from '../../components/ui'
+import { Badge, Card, EmptyState, Fold, LoadingState, ProgressBar } from '../../components/ui'
 import { GroupedBarChart } from '../../components/charts/GroupedBarChart'
 import { TrendChart } from '../../components/charts/TrendChart'
 import { CHART } from '../../components/charts/chartTheme'
@@ -21,6 +21,7 @@ import {
 import { TodayCard } from './TodayCard'
 import { AlertsCard } from './AlertsCard'
 import { BadgesCard } from './BadgesCard'
+import { PriorityCard } from './PriorityCard'
 import { classSummary, formatDiff } from '../../services/classComparison'
 import { mergeSeries } from '../../utils/chartData'
 import { formatDate, formatNote, formatNumber, formatPercent } from '../../utils/format'
@@ -103,11 +104,15 @@ export function DashboardPage() {
         <Link to="/settings" className="text-sm text-text-secondary underline hover:text-text">Personnaliser</Link>
       </div>
 
+      <PriorityCard average={general === null ? '—' : `${formatNote(general)}/20`} />
       <TodayCard />
       <AlertsCard />
 
-      <BadgesCard />
+      <Fold id="badges" title="🏆 Niveau et badges">
+        <BadgesCard />
+      </Fold>
 
+      <Fold id="numbers" title="📊 Mes chiffres" summary={general === null ? undefined : `${formatNote(general)}/20`}>
       <section aria-label="Indicateurs généraux" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat i={0} label="Moyenne générale" value={general === null ? '—' : `${formatNote(general)} / 20`} detail={mode === 'weighted' ? 'Moyenne pondérée par matière' : 'Chaque matière a le même poids'} />
         <Stat i={1} label="Matières" value={String(active.length)} detail={data.subjects.length > active.length ? `${data.subjects.length - active.length} archivée(s)` : undefined} />
@@ -121,6 +126,9 @@ export function DashboardPage() {
         </Card>
       </section>
 
+      </Fold>
+
+      <Fold id="charts" title="📈 Graphiques">
       {show('ranking') && (
         <Card>
           <h2 className="font-medium mb-3">Classement des matières</h2>
@@ -199,6 +207,9 @@ export function DashboardPage() {
         </Card>
       )}
 
+      </Fold>
+
+      <Fold id="details" title="📋 Détails">
       <div className="grid gap-4 lg:grid-cols-2">
         {show('priorities') && (
           <Card>
@@ -308,6 +319,7 @@ export function DashboardPage() {
           </Card>
         )}
       </div>
+      </Fold>
     </div>
   )
 }
