@@ -99,3 +99,15 @@ describe('runDueReminders', () => {
     expect(env.DATA.store.get('push:abc')).toBe(rec)
   })
 })
+
+describe('isImageDataUrl', () => {
+  it('accepte une image en data URL et refuse le reste', async () => {
+    const { isImageDataUrl } = await import('../../sync-worker/worker.js')
+    expect(isImageDataUrl('data:image/jpeg;base64,/9j/4AAQSkZJRg==')).toBe(true)
+    expect(isImageDataUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(true)
+    expect(isImageDataUrl('data:text/html;base64,PGh0bWw+')).toBe(false)
+    expect(isImageDataUrl('https://exemple.com/a.jpg')).toBe(false)
+    expect(isImageDataUrl('data:image/jpeg;base64,<script>')).toBe(false)
+    expect(isImageDataUrl(42)).toBe(false)
+  })
+})

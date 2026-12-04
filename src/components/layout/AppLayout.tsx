@@ -13,6 +13,7 @@ import { useTouchGestures } from '../../hooks/useTouchGestures'
 import { useExtensionImport } from '../../hooks/useExtensionImport'
 import { useAutoPlan } from '../../hooks/useAutoPlan'
 import { usePushSync } from '../../hooks/usePushSync'
+import { useLegacyDecks } from '../../hooks/useLegacyDecks'
 
 export function AppLayout() {
   const { data, error } = useAppData()
@@ -22,6 +23,7 @@ export function AppLayout() {
   useExtensionImport()
   useAutoPlan()
   usePushSync()
+  useLegacyDecks()
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

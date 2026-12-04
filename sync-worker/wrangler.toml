@@ -22,3 +22,6 @@ binding = "AI"
 # Notifications appli fermée : vérifie toutes les 5 minutes les rappels à envoyer.
 [triggers]
 crons = ["*/5 * * * *"]
+
+# Lecture de photos de cours (/vision). Optionnel : par défaut le même modèle que CHAT_MODEL.
+# VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
