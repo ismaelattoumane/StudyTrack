@@ -7,9 +7,14 @@
  *
  * GET  /data  -> { revision, updatedAt, payload } (revision 0 si rien n'est stocké)
  * PUT  /data  -> enregistre { payload } ; l'en-tête If-Match doit valoir la révision actuelle (sinon 409)
+ * GET  /push  -> { publicKey } : clé VAPID à donner au navigateur pour s'abonner aux notifications
+ * PUT  /push  -> enregistre { subscription, reminders:[{ id, at (ISO UTC), title, body }] } ; DELETE /push -> désabonne
+ *               Un déclencheur toutes les 5 minutes envoie les rappels arrivés à échéance (notifications appli fermée).
  * POST /chat  -> assistant IA (Workers AI, offre gratuite). Corps : { messages: [{ role, content }] }.
  *               Réservé aux jetons ayant déjà synchronisé (donc connus du serveur) ; 60 questions par jour.
  */
+
+import { sendPush } from './webpush.js'
 
 const CHAT_MODEL_DEFAULT = '@cf/google/gemma-4-26b-a4b-it'
 const CHAT_DAILY_LIMIT = 60
@@ -19,6 +24,60 @@ const CHAT_ROLES = ['system', 'user', 'assistant']
 const MAX_BYTES = 6 * 1024 * 1024
 const TOKEN_RE = /^[0-9a-f]{64}$/
 
+const PUSH_MAX_BYTES = 64 * 1024
+const PUSH_MAX_REMINDERS = 80
+const PUSH_TTL_SECONDS = 60 * 60 * 24 * 45
+const PUSH_GRACE_MS = 6 * 60 * 60 * 1000 // un rappel manqué de plus de 6 h est abandonné
+
+/** Valide { subscription, reminders } venant de l'appli ; renvoie l'enregistrement à stocker ou null. */
+export function sanitizePush(body) {
+  const s = body && body.subscription
+  if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000) return null
+  if (!s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string') return null
+  if (!Array.isArray(body.reminders)) return null
+  const reminders = []
+  for (const r of body.reminders.slice(0, PUSH_MAX_REMINDERS)) {
+    if (!r || typeof r.id !== 'string' || typeof r.title !== 'string' || typeof r.body !== 'string') continue
+    const t = Date.parse(r.at)
+    if (!Number.isFinite(t)) continue
+    reminders.push({ id: r.id.slice(0, 80), at: new Date(t).toISOString(), title: r.title.slice(0, 120), body: r.body.slice(0, 240) })
+  }
+  return { subscription: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, reminders }
+}
+
+/** Envoie les rappels arrivés à échéance (appelée par le déclencheur planifié). */
+export async function runDueReminders(env, now = Date.now()) {
+  let cursor
+  let sent = 0
+  do {
+    const page = await env.DATA.list({ prefix: 'push:', cursor })
+    for (const k of page.keys) {
+      const record = await env.DATA.get(k.name, 'json')
+      if (!record || !record.subscription || !Array.isArray(record.reminders)) continue
+      const due = record.reminders.filter((r) => Date.parse(r.at) <= now && Date.parse(r.at) > now - PUSH_GRACE_MS)
+      const later = record.reminders.filter((r) => Date.parse(r.at) > now)
+      if (due.length === 0 && later.length === record.reminders.length) continue
+      let gone = false
+      for (const r of due) {
+        try {
+          const res = await sendPush(record.subscription, { title: r.title, body: r.body, tag: r.id }, env)
+          if (res.ok) sent++
+          if (res.gone) {
+            gone = true
+            break
+          }
+        } catch (e) {
+          console.log('Échec de l’envoi', String(e))
+        }
+      }
+      if (gone) await env.DATA.delete(k.name)
+      else await env.DATA.put(k.name, JSON.stringify({ ...record, reminders: later }), { expirationTtl: PUSH_TTL_SECONDS })
+    }
+    cursor = page.list_complete ? undefined : page.cursor
+  } while (cursor)
+  return sent
+}
+
 function corsHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || '*').split(',').map((s) => s.trim()).filter(Boolean)
   const origin = request.headers.get('Origin') || ''
@@ -26,7 +85,7 @@ function corsHeaders(request, env) {
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, If-Match',
-    'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, PUT, POST, DELETE, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   }
@@ -71,7 +130,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
 
     const url = new URL(request.url)
-    if (url.pathname !== '/data' && url.pathname !== '/chat') return json({ error: 'Not found' }, 404, cors)
+    if (url.pathname !== '/data' && url.pathname !== '/chat' && url.pathname !== '/push') return json({ error: 'Not found' }, 404, cors)
 
     const auth = request.headers.get('Authorization') || ''
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
@@ -119,6 +178,30 @@ export default {
       }
     }
 
+    if (url.pathname === '/push') {
+      if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return json({ error: 'Les notifications ne sont pas activées sur ce serveur (voir sync-worker/README.md)' }, 501, cors)
+      if ((await env.DATA.get(key)) === null) return json({ error: 'Activez d’abord la synchronisation depuis Paramètres' }, 403, cors)
+      const pushKey = `push:${key.slice(2)}`
+      if (request.method === 'GET') return json({ publicKey: env.VAPID_PUBLIC }, 200, cors)
+      if (request.method === 'DELETE') {
+        await env.DATA.delete(pushKey)
+        return json({ ok: true }, 200, cors)
+      }
+      if (request.method !== 'PUT') return json({ error: 'Méthode non autorisée' }, 405, cors)
+      const text = await request.text()
+      if (text.length > PUSH_MAX_BYTES) return json({ error: 'Trop volumineux' }, 413, cors)
+      let body
+      try {
+        body = JSON.parse(text)
+      } catch {
+        return json({ error: 'JSON invalide' }, 400, cors)
+      }
+      const record = sanitizePush(body)
+      if (!record) return json({ error: 'Format invalide' }, 400, cors)
+      await env.DATA.put(pushKey, JSON.stringify(record), { expirationTtl: PUSH_TTL_SECONDS })
+      return json({ ok: true, reminders: record.reminders.length }, 200, cors)
+    }
+
     if (request.method === 'GET') {
       const record = await env.DATA.get(key, 'json')
       return json(record ?? { revision: 0 }, 200, cors)
@@ -150,5 +233,9 @@ export default {
     }
 
     return json({ error: 'Méthode non autorisée' }, 405, cors)
+  },
+
+  async scheduled(_event, env, ctx) {
+    if (env.VAPID_PUBLIC && env.VAPID_PRIVATE) ctx.waitUntil(runDueReminders(env))
   },
 }

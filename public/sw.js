@@ -54,3 +54,28 @@ self.addEventListener('fetch', (event) => {
     })
   )
 })
+
+// Notifications envoyées par le serveur (même appli fermée)
+self.addEventListener('push', (event) => {
+  let d = {}
+  try {
+    d = event.data ? event.data.json() : {}
+  } catch {
+    // message illisible : on affiche quand même un rappel générique
+  }
+  event.waitUntil(
+    self.registration.showNotification(d.title || 'StudyTrack', {
+      body: d.body || '',
+      tag: d.tag,
+      icon: '/icons/icon-192.png',
+      data: { url: '/' },
+    })
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => (list.length > 0 ? list[0].focus() : self.clients.openWindow('/')))
+  )
+})

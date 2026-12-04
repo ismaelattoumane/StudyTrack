@@ -16,6 +16,19 @@ async function tokenFor(passphrase: string): Promise<string> {
   return token
 }
 
+/** Requête vers le serveur de synchronisation avec le jeton de l'élève. Lève NOT_CONFIGURED si la synchro n'est pas activée. */
+export async function serverFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const config = loadConfig()
+  if (!config) throw new Error(NOT_CONFIGURED)
+  const base = normalizeServerUrl(config.serverUrl)
+  const token = await tokenFor(config.passphrase)
+  try {
+    return await fetch(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(init.headers ?? {}) } })
+  } catch {
+    throw new Error('Serveur injoignable : vérifie ta connexion')
+  }
+}
+
 export const NOT_CONFIGURED = 'Active d’abord la synchronisation dans Paramètres : l’assistant utilise le même serveur.'
 
 /** Envoie la conversation au serveur (Workers AI) et renvoie la réponse brute. Lève une Error au message lisible. */

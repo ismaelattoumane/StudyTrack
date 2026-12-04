@@ -38,6 +38,27 @@ de Cloudflare (10 000 « neurons » par jour, aucune clé à gérer). Après `wr
   (liste : https://developers.cloudflare.com/workers-ai/models/).
 - Les données envoyées (notes, planning, chapitres) ne servent qu'à répondre à la question posée.
 
+## Notifications appli fermée (gratuit)
+
+Le serveur envoie des notifications « push » : la veille et le matin d'une évaluation, et 10 minutes avant une séance de
+révision. Un déclencheur planifié (`[triggers]` dans `wrangler.toml`) vérifie les rappels toutes les 5 minutes.
+
+Une seule fois, dans ce dossier (`sync-worker`) :
+
+```bash
+node scripts/generate-vapid.mjs        # affiche une clé publique et une clé privée
+npx wrangler secret put VAPID_PUBLIC   # colle la clé publique
+npx wrangler secret put VAPID_PRIVATE  # colle la clé privée
+npx wrangler deploy
+```
+
+Puis dans StudyTrack : Paramètres → « 🔔 Notifications » → Activer. Sur iPhone, l'appli doit d'abord être installée
+sur l'écran d'accueil (iOS 16.4 minimum) et ouverte depuis son icône.
+
+- Seuls l'adresse d'abonnement du téléphone et le texte des rappels (nom de l'évaluation, matière, heure) sont stockés,
+  60 jours au plus. Les notes et autres données restent chiffrées.
+- La liste des rappels est mise à jour quand tu ouvres l'appli : modifie un planning, rouvre l'appli et c'est à jour.
+
 ## Limites
 
 - Données jusqu'à environ 6 Mo (largement suffisant pour des notes et des chapitres).
