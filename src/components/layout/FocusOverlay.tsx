@@ -3,7 +3,7 @@ import { Button } from '../ui'
 import { useAppData } from '../../hooks/useAppData'
 import { storage } from '../../services/storageFactory'
 import { clearFocus, clock, getFocus, remainingSeconds, subscribeFocus, workedMinutes } from '../../services/focus'
-import { readableTextColor } from '../../utils/colors'
+import { FocusAmbience } from './FocusAmbience'
 import { currentMoment, setItemStatus } from '../../features/planning/planningActions'
 
 /** Plein écran pendant une séance : gros minuteur, à la fin la révision est enregistrée et la séance cochée « faite ». */
@@ -76,19 +76,21 @@ export function FocusOverlay() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 p-6 text-center"
-      style={{ backgroundColor: focus.color, color: readableTextColor(focus.color) }}
+      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-8 p-6 text-center text-white"
+      style={{ backgroundColor: '#070b16', backgroundImage: `radial-gradient(60rem 40rem at 50% 40%, ${focus.color}40, transparent 70%)` }}
       role="dialog"
       aria-modal="true"
       aria-label="Séance de révision en cours"
     >
-      <p className="text-xl font-bold">{focus.label}</p>
-      <p className="text-8xl font-extrabold tabular-nums" role="timer" aria-live="off">{clock(left)}</p>
-      {error && <p className="rounded-xl bg-bg px-4 py-2 text-error" role="alert">{error}</p>}
-      <div className="flex flex-wrap justify-center gap-3">
+      <p className="text-base font-medium opacity-50">{focus.label}</p>
+      <p className="text-[clamp(5rem,22vw,14rem)] leading-none font-extralight tabular-nums" role="timer" aria-live="off">{clock(left)}</p>
+      <p className="text-sm opacity-30">Séance de {focus.plannedMinutes} min</p>
+      {error && <p className="rounded-xl bg-black/50 px-4 py-2 text-error" role="alert">{error}</p>}
+      <div className="flex flex-wrap justify-center gap-3 opacity-50 transition-opacity focus-within:opacity-100 hover:opacity-100">
         <Button size="md" onClick={() => void finish()} disabled={busy}>✅ Terminé</Button>
         <Button size="md" variant="secondary" disabled={busy} onClick={() => { autoFinished.current = false; clearFocus() }}>✖ Abandonner</Button>
       </div>
+      <FocusAmbience />
     </div>
   )
 }
