@@ -46,8 +46,10 @@ export function FocusOverlay() {
     setError(null)
     const err = await run(async () => {
       await storage.createRevisionSession({ subjectId: f.subjectId, chapterId: f.chapterId, date: currentMoment().date, duration: minutes, comment: null, masteryBefore: null, masteryAfter: null })
-      const p = await storage.getPlanner()
-      if (p) await storage.savePlanner(setItemStatus(p, [f.itemId], 'done'))
+      if (f.itemId) {
+        const p = await storage.getPlanner()
+        if (p) await storage.savePlanner(setItemStatus(p, [f.itemId], 'done'))
+      }
     })
     setBusy(false)
     if (err) {

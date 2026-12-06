@@ -9,7 +9,7 @@ import type { RevisionSession } from '../../types'
 import { CHAPTER_STATUS_LABELS, MASTERY_LABELS, MASTERY_VARIANTS } from '../../utils/labels'
 import { formatDate, plural } from '../../utils/format'
 import { RevisionFormModal } from './RevisionFormModal'
-import { RevisionTimer } from './RevisionTimer'
+import { FreeSession } from './FreeSession'
 
 const THRESHOLDS = [
   { value: '7', label: 'plus de 7 jours' },
@@ -82,14 +82,7 @@ export function RevisionsPage() {
 
       {actionError && <Alert tone="error">{actionError}</Alert>}
 
-      {active.length > 0 && (
-        <RevisionTimer
-          onFinished={(m) => {
-            setTimerMinutes(m)
-            setFormOpen(true)
-          }}
-        />
-      )}
+      {active.length > 0 && <FreeSession subjects={active} chapters={chapters} />}
 
       {active.length === 0 && (
         <Card>
