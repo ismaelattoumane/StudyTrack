@@ -30,7 +30,6 @@
 
 html {
   color-scheme: dark;
-  overflow-x: hidden;
   overscroll-behavior-x: none;
 }
 
@@ -47,9 +46,10 @@ body {
 }
 
 /* Mobile : 16 px minimum dans les champs (évite le zoom automatique d'iOS), cibles tactiles confortables, pas de débordement horizontal. */
+/* clip (et non hidden) : ne crée pas de conteneur de défilement, sinon la molette ne défile plus sur PC. */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
